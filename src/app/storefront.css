@@ -1,0 +1,11 @@
+/* The actual feed scrolls gently; pause during keyboard and pointer interaction.
+   Visitors who request reduced motion get a horizontally scrollable static feed. */
+@keyframes zoorca-arrivals {
+  0%, 10% { transform: translateX(0); }
+  92%, 100% { transform: translateX(min(0px, calc(-100% + 16rem))); }
+}
+.zoorca-ticker-track { animation: zoorca-arrivals 40s linear infinite; }
+.zoorca-ticker-track:hover, .zoorca-ticker-track:focus-within { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .zoorca-ticker-track { animation: none; max-width: 100%; overflow-x: auto; }
+}

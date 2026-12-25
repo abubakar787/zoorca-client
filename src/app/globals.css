@@ -1,26 +1,146 @@
+/* Existing Tailwind v4 and shadcn setup; keep the import order. */
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:is(.dark *));
+/* Keep DaisyUI classes namespaced to avoid clashes with shadcn. */
+@plugin "daisyui" {
+  prefix: "d-";
 }
-
 @theme inline {
+  /* Additional semantic colors usable as Tailwind utilities. */
+  --color-brand-plum: var(--brand-plum);
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-dm-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-playfair);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Figma foundation: verified brand, background, typography and status colors. */
+:root {
+  --background: #FBFAF8;
+  --foreground: #24212B;
+  --card: #FFFFFF;
+  --card-foreground: #24212B;
+  --popover: #FFFFFF;
+  --popover-foreground: #24212B;
+  --primary: #70448B;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F4EFF7;
+  --secondary-foreground: #35243F;
+  --muted: #F4EFF7;
+  --muted-foreground: #706B75;
+  --accent: #F4EFF7;
+  --accent-foreground: #35243F;
+  --destructive: #B42318;
+  --border: #E5E0E8;
+  --input: #E5E0E8;
+  --ring: #70448B;
+  --chart-1: #70448B;
+  --chart-2: #18764A;
+  --chart-3: #A35A13;
+  --chart-4: #517DA3;
+  --chart-5: #B05A77;
+  --radius: 0.625rem;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #24212B;
+  --sidebar-primary: #70448B;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F4EFF7;
+  --sidebar-accent-foreground: #35243F;
+  --sidebar-border: #E5E0E8;
+  --sidebar-ring: #70448B;
+  --brand-plum: #35243F;
+  --status-success: #18764A;
+  --status-warning: #A35A13;
+}
+
+/* Accessible dark-mode adaptation; kept separate from the Figma light palette. */
+.dark {
+  --background: #19151F;
+  --foreground: #F6F1F8;
+  --card: #24202B;
+  --card-foreground: #F6F1F8;
+  --popover: #24202B;
+  --popover-foreground: #F6F1F8;
+  --primary: #D1ACE8;
+  --primary-foreground: #25182E;
+  --secondary: #352C3E;
+  --secondary-foreground: #F6F1F8;
+  --muted: #302837;
+  --muted-foreground: #BCB3C3;
+  --accent: #3D2D48;
+  --accent-foreground: #F6F1F8;
+  --destructive: #FA8A80;
+  --border: #4A4054;
+  --input: #4A4054;
+  --ring: #D1ACE8;
+  --chart-1: #D1ACE8;
+  --chart-2: #6FD5A0;
+  --chart-3: #E9B174;
+  --chart-4: #86B5E2;
+  --chart-5: #E69DB4;
+  --sidebar: #24202B;
+  --sidebar-foreground: #F6F1F8;
+  --sidebar-primary: #D1ACE8;
+  --sidebar-primary-foreground: #25182E;
+  --sidebar-accent: #352C3E;
+  --sidebar-accent-foreground: #F6F1F8;
+  --sidebar-border: #4A4054;
+  --sidebar-ring: #D1ACE8;
+  --brand-plum: #E0C7EF;
+  --status-success: #6FD5A0;
+  --status-warning: #E9B174;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }

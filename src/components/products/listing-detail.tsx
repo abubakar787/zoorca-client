@@ -1,0 +1,49 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { container, primaryLink, secondaryLink } from "@/components/shared/styles";
+import { getListing, formatPrice } from "@/services/storefront";
+import { productImageUrl } from "./product-card";
+import { supportLinks } from "@/config/site";
+
+export function ListingDetail() {
+  const { id } = useParams<{ id: string }>();
+  const [active, setActive] = useState(0);
+  const query = useQuery({ queryKey: ["public", "listing", id], queryFn: ({ signal }) => getListing(id, signal), enabled: /^[a-f0-9]{24}$/i.test(id ?? "") });
+  if (!/^[a-f0-9]{24}$/i.test(id ?? "")) return <main className={`${container} py-16`}>Listing not found. <Link href="/listings" className={secondaryLink}>Browse products</Link></main>;
+  if (query.isPending) return <main className={`${container} py-16`} aria-label="Loading listing">Loading product…</main>;
+  if (query.isError) return <main className={`${container} py-16`}>This listing could not be loaded. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button> <Link href="/listings" className={secondaryLink}>Browse products</Link></main>;
+  const item = query.data.data;
+  const images = item.images.map(productImageUrl).filter((url): url is string => !!url);
+  const image = images[active] ?? images[0];
+  return <main className={`${container} py-12`}>
+    <Link href="/listings" className="text-sm text-primary hover:underline">← Back to listings</Link>
+    <div className="mt-6 grid gap-8 md:grid-cols-2 lg:gap-14">
+      <div>
+        <div className="group relative aspect-square overflow-hidden rounded-2xl bg-muted">
+          {image ? <Image src={image} alt={item.title} fill unoptimized sizes="(max-width:768px) 100vw, 50vw" className="object-contain transition-transform duration-500 group-hover:scale-125 motion-reduce:transform-none" /> : <p className="grid h-full place-items-center text-muted-foreground">No product image</p>}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">{images.map((url, index) => <button key={index} type="button" aria-label={`View product image ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)} className={`relative size-16 overflow-hidden rounded-lg border-2 ${active === index ? "border-primary" : "border-transparent"}`}><Image src={url} alt="" fill unoptimized sizes="64px" className="object-contain" /></button>)}</div>
+      </div>
+      <div className="space-y-5">
+        <p className="text-sm text-primary">{item.category} · {item.condition === "new" ? "New" : "Pre-owned"}</p>
+        <h1 className="font-heading text-3xl font-bold text-brand-plum md:text-4xl">{item.title}</h1>
+        <p className="text-3xl font-bold text-primary">{formatPrice(item.price, item.currency)}</p>
+        <p className="whitespace-pre-wrap leading-relaxed text-muted-foreground">{item.description}</p>
+        <div className="space-y-2 border-y py-4 text-sm">
+          <p><strong>Location:</strong> {item.location}</p><p><strong>Seller:</strong> {item.seller?.name ?? "Approved seller"}</p>
+          {!!item.sizes?.length && <p><strong>Sizes:</strong> {item.sizes.join(", ")}</p>}
+          {!!item.colors?.length && <p><strong>Colors:</strong> {item.colors.join(", ")}</p>}
+        </div>
+        {/* Checkout and wishlist are added in authenticated commerce phase. */}
+        <a href={supportLinks.whatsapp + "?text=" + encodeURIComponent("I am interested in " + item.title)} target="_blank" rel="noopener noreferrer" className={primaryLink}>Ask on WhatsApp</a>
+        <p className="text-sm text-muted-foreground">Online checkout will be enabled after account integration.</p>
+      </div>
+    </div>
+  </main>;
+}

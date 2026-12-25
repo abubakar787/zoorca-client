@@ -1,0 +1,47 @@
+/* Separate stylesheet: preserves the existing storefront CSS. Equal-width groups
+   make a continuous loop instead of jumping at the end. */
+@keyframes zoorca-global-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.zoorca-global-ticker-window {
+  overflow-x: auto;
+  scrollbar-width: none;
+  container-type: inline-size;
+}
+.zoorca-global-ticker-window::-webkit-scrollbar { display: none; }
+.zoorca-global-ticker-track { display: flex; width: max-content; }
+.zoorca-global-ticker-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2rem;
+  padding-inline-end: 2rem;
+}
+.zoorca-global-ticker-running { overflow: hidden; }
+/* Even a short feed must cover the available width before repeating. */
+.zoorca-global-ticker-running .zoorca-global-ticker-group { min-width: 100cqw; justify-content: space-around; }
+.zoorca-global-ticker-running .zoorca-global-ticker-track {
+  animation: zoorca-global-marquee 46s linear infinite;
+}
+.zoorca-global-ticker-running:hover .zoorca-global-ticker-track {
+  animation-play-state: paused;
+}
+/* A focused original link is always visible in a manually scrollable track. */
+.zoorca-global-ticker-running:focus-within { overflow-x: auto; }
+.zoorca-global-ticker-running:focus-within .zoorca-global-ticker-track {
+  animation: none;
+  transform: none;
+}
+.zoorca-global-ticker-running:focus-within .zoorca-global-ticker-copy { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .zoorca-global-ticker-running { overflow-x: auto; }
+  .zoorca-global-ticker-running .zoorca-global-ticker-track {
+    animation: none;
+    transform: none;
+  }
+  .zoorca-global-ticker-copy,
+  .zoorca-global-ticker-control { display: none; }
+}
