@@ -12,6 +12,7 @@ import { productImageUrl } from "./product-card";
 import { supportLinks } from "@/config/site";
 import type { Listing } from "@/types/catalog";
 import { ProductShare } from "./product-share";
+import { PurchaseActions } from "@/components/commerce/purchase-actions";
 
 export function ListingDetail({ initialListing, shareUrl }: { initialListing?: Listing; shareUrl: string }) {
   const { id } = useParams<{ id: string }>();
@@ -42,10 +43,9 @@ export function ListingDetail({ initialListing, shareUrl }: { initialListing?: L
           {!!item.sizes?.length && <p><strong>Sizes:</strong> {item.sizes.join(", ")}</p>}
           {!!item.colors?.length && <p><strong>Colors:</strong> {item.colors.join(", ")}</p>}
         </div>
-        {/* Checkout and wishlist are added in authenticated commerce phase. */}
+        <PurchaseActions key={"purchase-" + item.id} item={item} />
         <a href={supportLinks.whatsapp + "?text=" + encodeURIComponent("I am interested in " + item.title)} target="_blank" rel="noopener noreferrer" className={primaryLink}>Ask on WhatsApp</a>
-        <p className="text-sm text-muted-foreground">Online checkout will be enabled after account integration.</p>
-        <ProductShare key={item.id} url={shareUrl} title={item.title} />
+        <ProductShare key={"share-" + item.id} url={shareUrl} title={item.title} />
       </div>
     </div>
   </main>;

@@ -76,7 +76,7 @@ export function buildHeroSlides(results: readonly (readonly Listing[])[]): HeroS
         listingId: item.id,
         // This intent opens the real details route. The later authenticated checkout
         // phase will handle the order; no order or payment is created here.
-        orderHref: `/listings/${encodeURIComponent(item.id)}?intent=order`,
+        orderHref: `/checkout?listingId=${encodeURIComponent(item.id)}`,
       });
       seen.add(item.id);
       if (candidates.length === HERO_PRODUCTS_PER_CATEGORY) break;

@@ -114,6 +114,13 @@ function AccountContent({ profile }: { profile: Profile }) {
       <p className="inline-flex rounded-full bg-accent px-3 py-1 text-xs font-semibold text-primary">{roleLabel(profile)}</p>
       <div className="grid gap-2 border-t border-border pt-4">
         <Link href="/listings" className={secondaryLink}>Explore listings</Link>
+        {profile.role !== "admin" && !profile.isBanned && <>
+          <Link href="/cart" className={secondaryLink}>Shopping cart</Link>
+          <Link href="/wishlist" className={secondaryLink}>My wishlist</Link>
+          <Link href="/orders" className={secondaryLink}>My orders</Link>
+          <Link href="/payments" className={secondaryLink}>Payment history</Link>
+        </>}
+        {profile.role === "seller" && profile.sellerStatus === "approved" && !profile.sellerSuspended && !profile.isBanned && <Link href="/dashboard/seller/sales" className={secondaryLink}>My sales</Link>}
         {(canApply(profile) || profile.sellerStatus !== null) && profile.role !== "admin" && <Link href="/seller/apply" className={primaryLink}>{profile.sellerStatus ? "Seller application" : "Start selling"}</Link>}
         <Button variant="outline" onClick={exit} disabled={busy}>{busy ? "Logging out…" : "Log out"}</Button>
       </div>

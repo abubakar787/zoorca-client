@@ -15,6 +15,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { SocialLinks } from "./social-links";
 import { CategoryMegaMenu, MobileCategoryMenu } from "./category-mega-menu";
 import { AccountNavigation } from "./account-navigation";
+import { CartIndicator } from "@/components/commerce/purchase-actions";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -39,7 +40,7 @@ export function SiteHeader() {
           <span className="grid size-11 place-items-center rounded-lg bg-white p-1.5 sm:size-12">
             <Image src={siteConfig.brand.mark} alt="" width={953} height={680} className="h-auto w-full" priority />
           </span>
-          <span className="flex flex-col leading-none">
+          <span className="hidden flex-col leading-none min-[380px]:flex">
             <span className="text-lg font-bold tracking-[.12em] text-primary sm:text-xl">{siteConfig.name.toUpperCase()}</span>
             <span className="mt-1.5 text-[9px] font-semibold tracking-[.08em] text-muted-foreground">FASHION &amp; FOOTWEAR</span>
           </span>
@@ -57,6 +58,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
+          <CartIndicator />
           <AccountNavigation />
           <Button variant="ghost" size="icon" className="xl:hidden" type="button"
             onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? "Close navigation" : "Open navigation"}>

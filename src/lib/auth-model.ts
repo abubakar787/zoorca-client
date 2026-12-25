@@ -32,8 +32,10 @@ export function safeReturnTo(value?: string | null): string {
   try {
     const url = new URL(value, "https://zoorca.invalid");
     if (url.origin !== "https://zoorca.invalid" || url.hash) return "/account";
-    if (["/account", "/seller/apply", "/listings"].includes(url.pathname) ||
-        /^\/listings\/[a-f0-9]{24}$/i.test(url.pathname)) return url.pathname + url.search;
+    if (["/account", "/seller/apply", "/listings", "/cart", "/wishlist", "/checkout", "/orders", "/payments", "/dashboard/seller/sales"].includes(url.pathname) ||
+        /^\/(?:listings|orders)\/[a-f0-9]{24}$/i.test(url.pathname) ||
+        /^\/payment\/[a-f0-9]{24}\/result$/i.test(url.pathname) ||
+        /^\/dashboard\/seller\/sales\/[a-f0-9]{24}$/i.test(url.pathname)) return url.pathname + url.search;
   } catch { /* invalid URLs return to account */ }
   return "/account";
 }
