@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { checkoutHref } from "@/lib/cart-model";
 import { primaryLink } from "@/components/shared/styles";
 import { EmptyCommerce, panel, Pagination, Price, ProductThumb, ProtectedCommerce } from "./commerce-ui";
-function WishlistContent({ userId }: { userId: string }) {
+export function WishlistContent({ userId }: { userId: string }) {
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState<string | null>(null);
   const lock = useRef(false);
@@ -23,6 +23,7 @@ function WishlistContent({ userId }: { userId: string }) {
       const result = await setWishlist(id, false);
       client.setQueryData(["private", "wishlist", userId, "state", id], result);
       await client.invalidateQueries({ queryKey: key });
+      void client.invalidateQueries({ queryKey: ["private", "buyer-analytics", userId] });
       if (query.data?.data.length === 1 && page > 1) setPage(page - 1);
       toast.success("Removed from wishlist");
     } catch { toast.error("Could not remove item."); }

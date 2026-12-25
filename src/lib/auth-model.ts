@@ -35,7 +35,9 @@ export function safeReturnTo(value?: string | null): string {
     if (["/account", "/seller/apply", "/listings", "/cart", "/wishlist", "/checkout", "/orders", "/payments", "/dashboard/seller/sales"].includes(url.pathname) ||
         /^\/(?:listings|orders)\/[a-f0-9]{24}$/i.test(url.pathname) ||
         /^\/payment\/[a-f0-9]{24}\/result$/i.test(url.pathname) ||
-        /^\/dashboard\/seller\/sales\/[a-f0-9]{24}$/i.test(url.pathname)) return url.pathname + url.search;
+        /^\/dashboard\/seller\/sales\/[a-f0-9]{24}$/i.test(url.pathname) ||
+        /^\/dashboard\/user(?:\/(?:orders|wishlist|payments|reviews|notifications|profile|become-seller))?$/.test(url.pathname) ||
+        /^\/dashboard\/user\/orders\/[a-f0-9]{24}$/i.test(url.pathname)) return url.pathname + url.search;
   } catch { /* invalid URLs return to account */ }
   return "/account";
 }

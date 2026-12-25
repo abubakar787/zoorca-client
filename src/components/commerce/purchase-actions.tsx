@@ -36,6 +36,7 @@ function WishlistButton({ id }: { id: string }) {
       const result = await setWishlist(id, !state.data.saved);
       client.setQueryData(key, result);
       await client.invalidateQueries({ queryKey: ["private", "wishlist", profile?.id, "list"] });
+      void client.invalidateQueries({ queryKey: ["private", "buyer-analytics", profile?.id] });
       toast.success(result.saved ? "Saved to your wishlist" : "Removed from your wishlist");
     } catch { toast.error("Could not update wishlist. Please try again."); }
     finally { lock.current = false; setBusy(false); }

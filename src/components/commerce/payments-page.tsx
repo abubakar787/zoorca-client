@@ -9,7 +9,7 @@ import { getPayments } from "@/services/payment";
 import { providerLabel } from "@/lib/payment-model";
 import { EmptyCommerce, panel, Pagination, Price, ProtectedCommerce } from "./commerce-ui";
 
-function PaymentsContent({ userId }: { userId: string }) {
+export function PaymentsContent({ userId, basePath = "/orders" }: { userId: string; basePath?: string }) {
   const [page, setPage] = useState(1);
   const query = useQuery({ queryKey: ["private", "payments", userId, "list", page], queryFn: ({ signal }) => getPayments(page, signal), retry: false, staleTime: 0 });
   if (query.isPending) return <section className={panel} role="status">Loading payment history…</section>;
@@ -18,7 +18,7 @@ function PaymentsContent({ userId }: { userId: string }) {
   return <><p className="mb-3 text-sm text-muted-foreground">{query.data.meta.total} payment records</p><div className="space-y-3">{query.data.data.map(payment => <article key={payment.id} className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4">
     <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent text-primary"><CreditCard className="size-5" /></span>
     <div className="min-w-0 flex-1 space-y-1"><p className="break-all text-xs text-muted-foreground">{payment.transactionId}</p><p className="font-semibold">{providerLabel(payment.provider)}</p><p className="text-xs capitalize">{payment.status.replace(/_/g, " ")}{payment.requiresReview ? " · Review required" : ""}</p></div>
-    <Price amount={payment.amount} currency={payment.currency} /><Link href={"/orders/" + payment.orderId} className={secondaryLink}>View order</Link>
+    <Price amount={payment.amount} currency={payment.currency} /><Link href={basePath + "/" + payment.orderId} className={secondaryLink}>View order</Link>
   </article>)}</div><Pagination page={page} totalPages={query.data.meta.totalPages} onChange={setPage} /></>;
 }
 export function PaymentsPage() { return <ProtectedCommerce title="Payment history" path="/payments">{profile => <PaymentsContent key={profile.id} userId={profile.id} />}</ProtectedCommerce>; }

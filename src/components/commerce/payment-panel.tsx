@@ -12,7 +12,7 @@ import { getPaymentStatus, initiatePayment, reconcilePayment } from "@/services/
 import { cancelOrder } from "@/services/commerce";
 import { panel, Price } from "./commerce-ui";
 
-export function PaymentPanel({ order, userId, resultPage, refreshOrder }: { order: Order; userId: string; resultPage: boolean; refreshOrder: () => Promise<unknown> }) {
+export function PaymentPanel({ order, userId, resultPage, refreshOrder, historyPath = "/payments" }: { order: Order; userId: string; resultPage: boolean; refreshOrder: () => Promise<unknown>; historyPath?: string }) {
   const client = useQueryClient();
   const key = ["private", "payments", userId, "order", order.id] as const;
   const query = useQuery({ queryKey: key, queryFn: ({ signal }) => getPaymentStatus(order.id, signal), staleTime: 0, retry: false });
@@ -30,6 +30,7 @@ export function PaymentPanel({ order, userId, resultPage, refreshOrder }: { orde
     await Promise.all([query.refetch(), refreshOrder()]);
     void client.invalidateQueries({ queryKey: ["private", "orders", userId, "list"] });
     void client.invalidateQueries({ queryKey: ["private", "payments", userId, "list"] });
+    void client.invalidateQueries({ queryKey: ["private", "buyer-analytics", userId] });
     void client.invalidateQueries({ queryKey: ["public"] });
   }, [query.refetch, refreshOrder, client, userId]);
 
@@ -114,6 +115,6 @@ export function PaymentPanel({ order, userId, resultPage, refreshOrder }: { orde
     {mayCancel && (!confirmCancel ? <Button className="w-full" variant="ghost" disabled={!!busy} onClick={() => setConfirmCancel(true)}>Cancel unpaid order</Button> : <div className="space-y-2 rounded-lg border p-3 text-sm"><p>Cancel this unpaid order? An active Stripe session is checked before release.</p><div className="flex flex-wrap gap-2"><Button disabled={!!busy} onClick={cancel}>{busy === "cancel" ? "Checking…" : "Confirm cancellation"}</Button><Button variant="outline" onClick={() => setConfirmCancel(false)} disabled={!!busy}>Keep order</Button></div></div>)}
     {message && <p role="status" className="rounded-lg border p-3 text-sm">{message}</p>}
     <FormError message={error} />
-    <Link href="/payments" className={`${secondaryLink} w-full`}>Payment history</Link>
+    <Link href={historyPath} className={`${secondaryLink} w-full`}>Payment history</Link>
   </section>;
 }

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { container, secondaryLink } from "@/components/shared/styles";
 
-function ApplicationContent({ profile }: { profile: Profile }) {
+export function ApplicationContent({ profile }: { profile: Profile }) {
   const client = useQueryClient();
   const key = ["private", "seller-application", profile.id] as const;
   const query = useQuery({ queryKey: key, queryFn: ({ signal }) => getApplication(signal), retry: false });
@@ -54,7 +54,7 @@ function ApplicationContent({ profile }: { profile: Profile }) {
       <p className="text-sm font-semibold text-primary capitalize">{item.status}</p>
       {item.status === "pending" && <p className="text-sm">Your application is awaiting admin review. You can continue shopping.</p>}
       {item.status === "rejected" && item.rejectionReason && <p className="text-sm">Review reason: {item.rejectionReason}</p>}
-      {item.status === "approved" && <p className="text-sm">Your seller application has been approved.</p>}
+      {item.status === "approved" && <div className="space-y-2"><p className="text-sm">Your seller application has been approved. If your role has not refreshed, sign in again.</p>{profile.role === "seller" && profile.sellerStatus === "approved" && !profile.sellerSuspended && <Link href="/dashboard/seller/sales" className={secondaryLink}>Open seller workspace</Link>}</div>}
       <Button type="button" variant="outline" onClick={() => { void query.refetch(); void client.invalidateQueries({queryKey: ACCOUNT_QUERY_KEY}); }}>Refresh status</Button>
     </section>}
     {allowed ? <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-card p-5 sm:p-7">

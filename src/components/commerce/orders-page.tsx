@@ -19,7 +19,7 @@ const date = (value: string) => {
 function Status({ order }: { order: Order }) {
   return <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-accent px-3 py-1 font-semibold capitalize text-primary">{order.status}</span><span className="rounded-full border px-3 py-1 capitalize">Payment: {order.paymentStatus}</span>{order.reservationExpired && <span className="rounded-full border px-3 py-1">Reservation expired</span>}</div>;
 }
-function OrdersContent({ userId }: { userId: string }) {
+export function OrdersContent({ userId, basePath = "/orders" }: { userId: string; basePath?: string }) {
   const [page, setPage] = useState(1);
   const q = useQuery({ queryKey: ["private", "orders", userId, "list", page], queryFn: ({ signal }) => getOrders(page, signal), retry: false, staleTime: 0 });
   if (q.isPending) return <div className={panel} role="status">Loading your orders…</div>;
@@ -27,12 +27,12 @@ function OrdersContent({ userId }: { userId: string }) {
   if (!q.data.meta.total) return <EmptyCommerce title="No orders yet" description="Your reservations and orders will appear here." />;
   return <><div className="mb-4 flex items-center justify-between text-sm"><span>{q.data.meta.total} orders</span><Button variant="outline" onClick={() => q.refetch()} disabled={q.isFetching}>Refresh</Button></div><div className="space-y-3">{q.data.data.map(order => <article className="flex flex-wrap items-center gap-4 rounded-2xl border bg-card p-4" key={order.id}>
     <ProductThumb title={order.listingSnapshot.title} image={order.listingSnapshot.images[0]} /><div className="min-w-[140px] flex-1 space-y-2"><p className="text-xs text-muted-foreground">{order.orderNumber} · {date(order.createdAt)}</p><h2 className="font-semibold">{order.listingSnapshot.title}</h2><Status order={order} /></div>
-    <div className="flex flex-wrap items-center gap-3"><Price amount={order.amount} /><Link href={"/orders/" + order.id} className={secondaryLink}>View order</Link></div>
+    <div className="flex flex-wrap items-center gap-3"><Price amount={order.amount} /><Link href={basePath + "/" + order.id} className={secondaryLink}>View order</Link></div>
   </article>)}</div><Pagination page={page} totalPages={q.data.meta.totalPages} onChange={setPage} /></>;
 }
 export function OrdersPage() { return <ProtectedCommerce title="My orders" path="/orders">{profile => <OrdersContent key={profile.id} userId={profile.id} />}</ProtectedCommerce>; }
 
-function OrderContent({ id, userId, resultPage }: { id: string; userId: string; resultPage: boolean }) {
+export function OrderContent({ id, userId, resultPage, basePath = "/orders" }: { id: string; userId: string; resultPage: boolean; basePath?: string }) {
   const client = useQueryClient();
   const key = ["private", "orders", userId, "detail", id] as const;
   const q = useQuery({ queryKey: key, queryFn: ({ signal }) => getOrder(id, signal), retry: false, staleTime: 0 });
@@ -40,6 +40,7 @@ function OrderContent({ id, userId, resultPage }: { id: string; userId: string; 
   function onOrderChange(order: Order) {
     client.setQueryData(key, order);
     void client.invalidateQueries({ queryKey: ["private", "orders", userId, "list"] });
+    void client.invalidateQueries({ queryKey: ["private", "buyer-analytics", userId] });
   }
   if (q.isPending) return <div className={panel} role="status">Loading order…</div>;
   if (q.isError) return <div className={panel}>Order unavailable or access denied. <Button variant="outline" onClick={() => q.refetch()}>Retry</Button></div>;
@@ -52,8 +53,8 @@ function OrderContent({ id, userId, resultPage }: { id: string; userId: string; 
       <h2 className="font-heading text-2xl font-bold text-primary">{verified ? "Payment verified" : order.paymentStatus === "refunded" ? "Payment refunded" : order.status === "cancelled" ? "Order cancelled" : "Checking payment result"}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{verified ? "The backend has confirmed your payment. Follow the order timeline below." : "The gateway has returned you to Zoorca. Only the backend's verified status determines the outcome."}</p>
     </div>}
-    <div className="flex flex-wrap gap-3"><Link href="/orders" className="text-sm font-semibold text-primary hover:underline">← All orders</Link>{resultPage && <Link href={"/orders/" + order.id} className="text-sm font-semibold text-primary hover:underline">View order details</Link>}</div>
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="flex flex-wrap gap-3"><Link href={basePath} className="text-sm font-semibold text-primary hover:underline">← All orders</Link>{resultPage && <Link href={basePath + "/" + order.id} className="text-sm font-semibold text-primary hover:underline">View order details</Link>}</div>
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(280px,380px)]">
       <div className="space-y-5"><section className={`${panel} space-y-5`}>
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-heading text-2xl font-bold">{order.orderNumber}</h2><p className="text-sm text-muted-foreground">{date(order.createdAt)}</p></div><Button variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>Refresh status</Button></div>
         <Status order={order} />
@@ -72,7 +73,7 @@ function OrderContent({ id, userId, resultPage }: { id: string; userId: string; 
         </ol> : <p className="mt-3 text-sm text-muted-foreground">No timeline entries available. Current status: {order.status}.</p>}
       </section></div>
       <div className="space-y-5">
-        <PaymentPanel key={order.id + ":payment"} order={order} userId={userId} resultPage={resultPage} refreshOrder={refreshOrder} />
+        <PaymentPanel key={order.id + ":payment"} order={order} userId={userId} resultPage={resultPage} refreshOrder={refreshOrder} historyPath={basePath === "/dashboard/user/orders" ? "/dashboard/user/payments" : "/payments"} />
         <OrderActions key={order.id + ":actions"} order={order} userId={userId} onOrderChange={onOrderChange} />
       </div>
     </div>

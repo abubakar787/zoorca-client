@@ -60,6 +60,7 @@ function ReviewForm({ orderId, userId }: { orderId: string; userId: string }) {
       const review = await createReview(orderId, rating, comment);
       client.setQueryData(key, { eligible: false, review });
       void client.invalidateQueries({ queryKey: ["private", "reviews", userId, "list"] });
+      void client.invalidateQueries({ queryKey: ["private", "buyer-analytics", userId] });
     } catch { setError("Review submission could not be confirmed. Check your saved review before retrying."); await q.refetch(); }
     finally { lock.current = false; setBusy(false); }
   }

@@ -33,14 +33,16 @@ export function AccountNavigation({ mobile = false, onNavigate }: { mobile?: boo
   const profile = session.data;
   const sellerLink = profile.role !== "admin" && (canApply(profile) || profile.sellerStatus !== null);
   const menu = <>
-    <Link href="/account" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>My account / profile</Link>
+    <Link href={profile.role !== "admin" && !profile.isBanned ? "/dashboard/user/profile" : "/account"} className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>Profile settings</Link>
     {profile.role !== "admin" && !profile.isBanned && <>
-      <Link href="/wishlist" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>My wishlist</Link>
-      <Link href="/orders" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>My orders</Link>
-      <Link href="/payments" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>Payment history</Link>
+      <Link href="/dashboard/user" className="block rounded-md px-3 py-2 font-semibold text-primary hover:bg-accent" onClick={navigate}>Buyer dashboard</Link>
+      <Link href="/dashboard/user/wishlist" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>My wishlist</Link>
+      <Link href="/dashboard/user/orders" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>My orders</Link>
+      <Link href="/dashboard/user/payments" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>Payment history</Link>
+      <Link href="/dashboard/user/notifications" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>Notifications</Link>
     </>}
     {profile.role === "seller" && profile.sellerStatus === "approved" && !profile.sellerSuspended && !profile.isBanned && <Link href="/dashboard/seller/sales" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>My sales</Link>}
-    {sellerLink && <Link href="/seller/apply" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>{profile.sellerStatus ? "Seller application" : "Start selling"}</Link>}
+    {sellerLink && <Link href="/dashboard/user/become-seller" className="block rounded-md px-3 py-2 hover:bg-accent" onClick={navigate}>{profile.sellerStatus ? "Seller application" : "Start selling"}</Link>}
     <button type="button" disabled={busy} onClick={exit} className="w-full rounded-md px-3 py-2 text-left hover:bg-accent text-primary">{busy ? "Logging out…" : "Log out"}</button>
   </>;
   return mobile ? <div className="space-y-1 rounded-xl border bg-card p-3">

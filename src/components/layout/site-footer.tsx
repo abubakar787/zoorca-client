@@ -49,6 +49,7 @@ export function SiteFooter() {
       <div className="border-t border-white/15">
         <div className={`${container} flex flex-wrap items-center justify-between gap-3 pt-5 pb-28 text-xs text-white/75 sm:pb-20`}>
           <span>© {siteConfig.fullName}. All rights reserved.</span>
+          <span>Developed by: <a href="https://www.anastechsolutions.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline-offset-4 hover:underline">www.anastechsolutions.com</a></span>
           <a href={siteConfig.support.website} target="_blank" rel="noopener noreferrer" className="hover:underline">zoorcafashion.com</a>
         </div>
       </div>

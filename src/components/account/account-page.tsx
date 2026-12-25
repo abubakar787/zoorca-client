@@ -14,7 +14,7 @@ import { AccountGuard } from "./account-guard";
 import { AccountAvatar } from "./account-avatar";
 import { fieldClass, FormError, PasswordField } from "./fields";
 
-function ProfileEditor({ profile }: { profile: Profile }) {
+export function ProfileEditor({ profile }: { profile: Profile }) {
   const { updateCache } = useAccountActions();
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone ?? "");
@@ -66,7 +66,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
     </form>
   </section>;
 }
-function PasswordEditor() {
+export function PasswordEditor() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -115,6 +115,7 @@ function AccountContent({ profile }: { profile: Profile }) {
       <div className="grid gap-2 border-t border-border pt-4">
         <Link href="/listings" className={secondaryLink}>Explore listings</Link>
         {profile.role !== "admin" && !profile.isBanned && <>
+          <Link href="/dashboard/user" className={primaryLink}>Buyer dashboard</Link>
           <Link href="/cart" className={secondaryLink}>Shopping cart</Link>
           <Link href="/wishlist" className={secondaryLink}>My wishlist</Link>
           <Link href="/orders" className={secondaryLink}>My orders</Link>
