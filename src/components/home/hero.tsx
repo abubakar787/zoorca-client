@@ -31,28 +31,32 @@ function safePrice(price: number, currency: string) {
   catch { return `${price.toLocaleString("en-BD")} ${currency}`; }
 }
 
-/** Render the product's real media without cropping or substituting other items. */
-function HeroPhoto({ slide }: { slide: HeroSlide }) {
+/** Explicit dimensions instead of Next Image fill. The frame has its own
+ *  stylesheet and always has height, including while the Motion layer enters.
+ *  Do not substitute a different product when a remote picture cannot load.
+ */
+function HeroPhoto({ slide, preview = false }: { slide: HeroSlide; preview?: boolean }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="relative isolate h-[clamp(170px,43vw,230px)] w-full min-w-0 overflow-hidden rounded-xl border border-primary/10 bg-card/90 shadow-sm md:h-[clamp(220px,23vw,310px)]">
+    <span className={`zoorca-hero-photo-frame ${preview ? "zoorca-hero-photo-preview" : "zoorca-hero-photo-active"}`}>
       {failed ? (
-        <div className="absolute inset-0 grid place-content-center gap-2 text-center text-xs text-muted-foreground" role="status">
-          <ImageOff className="mx-auto size-8" aria-hidden="true" />
-          Product image unavailable
-        </div>
+        <span className="zoorca-hero-photo-error" role="status">
+          <ImageOff className="size-6" aria-hidden="true" />
+          Image unavailable
+        </span>
       ) : (
         <Image src={slide.image} alt={slide.kind === "product" ? slide.title : `${slide.category.name} collection`}
-          fill unoptimized={slide.kind === "product"}
-          sizes="(max-width: 767px) 94vw, (max-width: 1439px) 53vw, 720px"
-          className={slide.kind === "product" ? "object-contain p-2 sm:p-3" : "object-cover"}
+          width={900} height={720}
+          unoptimized={slide.kind === "product"}
+          sizes={preview ? "(max-width: 640px) 44vw, 18vw" : "(max-width: 767px) 92vw, 30vw"}
+          className={`zoorca-hero-photo-image ${slide.kind === "collection" ? "zoorca-hero-collection-image" : ""}`}
           onError={() => setFailed(true)} loading="eager" />
       )}
-    </div>
+    </span>
   );
 }
 
-/** Keep one data-driven hero slide per category, then a second round of new posts. */
+/** The first five approved photo-bearing listings per category rotate sequentially. */
 export function Hero() {
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -60,7 +64,7 @@ export function Hero() {
     queries: collections.map(category => ({
       queryKey: ["public", "hero-latest", category.slug],
       queryFn: ({ signal }: { signal: AbortSignal }) => getListings(
-        new URLSearchParams({ category: category.slug, sort: "newest", limit: "6" }), false, signal
+        new URLSearchParams({ category: category.slug, sort: "newest", limit: "15" }), false, signal
       ),
       staleTime: 60_000,
       refetchInterval: REFRESH_MS,
@@ -80,6 +84,7 @@ export function Hero() {
   const activeIndex = Math.max(0, slides.findIndex(slide => slide.key === slotKey));
   const slide = slides[activeIndex]!;
   const nextKey = slides[(activeIndex + 1) % slides.length]!.key;
+  const nextSlides = [1, 2].map(offset => slides[(activeIndex + offset) % slides.length]!);
   const contentKey = heroContentKey(slide);
   const animation = photoMotion[activeIndex % photoMotion.length]!;
   const rotating = !reduceMotion && !paused && !stageHovered && !stageFocused && visible && onScreen;
@@ -131,36 +136,38 @@ export function Hero() {
               );
             })}
           </div>
-          <Link href="/listings" className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline sm:text-sm">
-            Browse all <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Required assignment homepage navigation, preserved beside the product CTAs. */}
+            <Link href="/register?intent=sell" className="text-xs font-semibold text-primary hover:underline sm:text-sm">Start Selling</Link>
+            <Link href="/listings" className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-primary hover:underline sm:text-sm">
+              Explore Listings <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {/* Pause only for interaction with changing media/content. The stable
             category and arrow buttons don't stop automatic rotation indefinitely. */}
-        <div aria-live={rotating ? "off" : "polite"} className="min-w-0"
+        <div aria-live={rotating ? "off" : "polite"} className="zoorca-hero-stage-grid"
           onMouseEnter={() => setStageHovered(true)} onMouseLeave={() => setStageHovered(false)}
           onFocusCapture={() => setStageFocused(true)} onBlurCapture={event => {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setStageFocused(false);
           }}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={contentKey} role="group" aria-roledescription="slide"
-              aria-label={`${activeIndex + 1} of ${slides.length}, ${slide.category.name}`}
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.18 }}
-              className="grid min-w-0 items-center gap-3 md:grid-cols-[0.9fr_1.1fr] md:gap-8 lg:gap-12">
-              <motion.div
+          {/* Copy and primary photo each transition within stable layout cells.
+              Upcoming preview buttons are not remounted when focus is on them. */}
+          <div className="zoorca-hero-copy">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={contentKey} role="group" aria-roledescription="slide"
+                aria-label={`${activeIndex + 1} of ${slides.length}, ${slide.category.name}`}
                 initial={reduceMotion ? false : { opacity: 0, x: activeIndex % 2 === 0 ? -16 : 16, y: activeIndex % 3 === 0 ? 8 : 0 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: reduceMotion ? 0 : 0.42, ease: "easeOut" }}
-                className="order-2 min-w-0 space-y-2.5 md:order-1 md:py-2">
+                exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.34, ease: "easeOut" }}
+                className="min-w-0 space-y-2.5 md:py-2">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-primary">
                   {slide.kind === "product" && <span>{slide.condition === "new" ? "New condition" : "Pre-owned"}</span>}
                   {slide.kind === "product" && slide.demo && <span className="rounded-full border border-primary/20 bg-card px-2 py-0.5">Demo listing</span>}
                 </div>
-                <h1 title={slide.title} className="line-clamp-2 break-words font-heading text-[clamp(1.7rem,3.15vw,3rem)] font-bold leading-[1.12] tracking-tight text-brand-plum">{slide.title}</h1>
+                <h1 title={slide.title} className="zoorca-hero-title font-heading font-bold tracking-tight text-brand-plum">{slide.title}</h1>
                 {slide.kind === "product" ? (
                   <>
                     <div className="flex flex-wrap items-baseline gap-2">
@@ -182,21 +189,38 @@ export function Hero() {
                   </Link>
                 </div>
               </motion.div>
-              <motion.div initial={reduceMotion ? false : animation} animate={photoEnd}
-                transition={{ duration: reduceMotion ? 0 : 0.68, ease: [0.2, 0.75, 0.25, 1] }}
-                className="order-1 min-w-0 md:order-2">
-                <HeroPhoto key={contentKey + ":" + slide.image} slide={slide} />
-              </motion.div>
-            </motion.div>
-          </AnimatePresence>
+            </AnimatePresence>
+          </div>
+          <div className="zoorca-hero-media-rail">
+            {/* Main media gets a larger permanent frame. Next two are usable
+                buttons, with truthful labels showing their own product/collection. */}
+            <div className="zoorca-hero-primary">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={contentKey}
+                  initial={reduceMotion ? false : animation} animate={photoEnd}
+                  exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.46, ease: [0.2, 0.75, 0.25, 1] }}>
+                  <HeroPhoto key={contentKey + ":" + slide.image} slide={slide} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+            {nextSlides.map((item, offset) => (
+              <button key={offset} type="button" className="zoorca-hero-preview-card"
+                aria-label={`Show ${item.title}, ${item.category.name}`}
+                onClick={() => select(item.key)}>
+                <HeroPhoto key={heroContentKey(item) + ":" + item.image} slide={item} preview />
+                <span className="zoorca-hero-preview-title" title={item.title}>{item.title}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Controls remain stationary while the product content animates. */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-start gap-x-5 gap-y-2">
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Slide indicators">
-            {slides.map((item, i) => (
+            {slides.filter(item => item.category.slug === slide.category.slug).map(item => (
               <button key={item.key} type="button" onClick={() => select(item.key)}
-                aria-label={`Show slide ${i + 1}, ${item.category.name}`}
+                aria-label={`Show ${item.title}, ${item.category.name}`}
                 aria-current={item.key === slide.key ? "true" : undefined}
                 className="inline-flex min-h-9 items-center px-1 focus-visible:outline-2 focus-visible:outline-ring">
                 <span className={`h-1.5 rounded-full transition-all ${item.key === slide.key ? "w-6 bg-primary" : "w-2.5 bg-primary/25"}`} />
@@ -204,7 +228,7 @@ export function Hero() {
             ))}
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="mr-1 text-xs font-medium tabular-nums text-muted-foreground">{activeIndex + 1} / {slides.length}</span>
+            <span className="mr-1 text-xs font-medium tabular-nums text-muted-foreground" aria-label="Overall slide position">{activeIndex + 1} / {slides.length}</span>
             <button className={control} type="button" onClick={() => move(-1)} aria-label="Previous product slide"><ChevronLeft className="size-4" /></button>
             {!reduceMotion && <button className={control} type="button" onClick={() => setPaused(value => !value)}
               aria-label={paused ? "Resume slideshow" : "Pause slideshow"}>

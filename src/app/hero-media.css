@@ -1,0 +1,153 @@
+/* Actual CSS dimensions, rather than arbitrary utility classes or Image fill.
+   Both sticky chrome and hero media use scoped class names for reuse. */
+.zoorca-sticky-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  flex-shrink: 0;
+  width: 100%;
+  background: var(--card);
+}
+.zoorca-sticky-chrome > header {
+  position: relative;
+  top: auto;
+  z-index: auto;
+}
+.zoorca-hero-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.zoorca-hero-copy {
+  order: 2;
+  min-width: 0;
+}
+.zoorca-hero-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.7rem, 3vw, 3rem);
+  line-height: 1.16;
+}
+.zoorca-hero-media-rail {
+  order: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.zoorca-hero-primary {
+  grid-column: 1 / -1;
+  min-width: 0;
+  min-height: 190px;
+}
+.zoorca-hero-photo-frame {
+  display: block;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 14px;
+  background: var(--card, #fff);
+  border: 1px solid var(--border, #e5e0e8);
+}
+.zoorca-hero-photo-active {
+  height: 230px; /* fallback even if clamp is unavailable */
+  height: clamp(190px, 52vw, 250px);
+  min-height: 190px;
+  box-shadow: 0 10px 32px rgb(53 36 63 / 9%);
+}
+.zoorca-hero-photo-preview {
+  height: 112px;
+  min-height: 112px;
+  border-radius: 10px;
+}
+.zoorca-hero-photo-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.zoorca-hero-collection-image { object-fit: cover; padding: 0; }
+.zoorca-hero-photo-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 8px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.zoorca-hero-preview-card {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--border, #e5e0e8);
+  border-radius: 14px;
+  background: var(--card, #fff);
+  color: var(--foreground);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 6px 22px rgb(53 36 63 / 6%);
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+.zoorca-hero-preview-card:focus-visible,
+.zoorca-hero-preview-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 9px 26px rgb(53 36 63 / 11%);
+}
+.zoorca-hero-preview-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.zoorca-hero-preview-card:hover { transform: translateY(-3px); }
+.zoorca-hero-preview-title {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 8px 3px 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+@media (min-width: 640px) {
+  .zoorca-hero-media-rail {
+    grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 0.8fr));
+  }
+  .zoorca-hero-primary { grid-column: auto; }
+  .zoorca-hero-photo-preview {
+    height: 170px;
+    height: clamp(132px, 23vw, 220px);
+  }
+}
+@media (min-width: 768px) {
+  .zoorca-hero-stage-grid {
+    grid-template-columns: minmax(0, .77fr) minmax(0, 1.23fr);
+    gap: 24px;
+  }
+  .zoorca-hero-copy { order: 1; }
+  .zoorca-hero-media-rail { order: 2; }
+  .zoorca-hero-photo-active {
+    height: 280px;
+    height: clamp(205px, 21vw, 300px);
+  }
+  .zoorca-hero-photo-preview {
+    height: 220px;
+    height: clamp(142px, 15.5vw, 235px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoorca-hero-preview-card { transition: none; }
+  .zoorca-hero-preview-card:hover { transform: none; }
+}

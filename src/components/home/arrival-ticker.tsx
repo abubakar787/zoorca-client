@@ -17,7 +17,7 @@ function label(update: Awaited<ReturnType<typeof getTicker>>["data"][number]) {
 /** Mounted once in the root layout, so the real feed is present on every page. */
 export function ArrivalTicker() {
   const [paused, setPaused] = useState(false);
-  const { data, isError } = useQuery({
+  const { data, isError, isPending } = useQuery({
     queryKey: ["public", "product-updates"],
     queryFn: ({ signal }) => getTicker(signal),
     staleTime: 30_000,
@@ -26,6 +26,8 @@ export function ArrivalTicker() {
   });
   const updates = data?.data ?? [];
   const looping = updates.length >= 2 && !paused;
+  // Assignment UPD-01: no mock announcements and no empty strip.
+  if (!updates.length && !isError && !isPending) return null;
   // Keep all original links keyboard-accessible. The repeated visual copy is
   // omitted from assistive technology and has no additional tab stops.
   return (

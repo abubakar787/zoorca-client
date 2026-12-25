@@ -10,6 +10,7 @@ import { siteConfig } from "@/config/site";
 import "./globals.css";
 import "./storefront.css";
 import "./arrival-ticker.css";
+import "./hero-media.css";
 
 // Figma: DM Sans for interface text; Playfair Display for display headings.
 // Keep the existing mono font for technical or tabular content.
@@ -48,9 +49,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-full flex flex-col">
         <AppProviders>
           {/* Global storefront chrome. Dashboard-specific layouts can later be split into route groups. */}
-          <Suspense fallback={<div className="min-h-24 border-b bg-card" />}><SiteHeader /></Suspense>
-          {/* A single global arrival feed persists across page navigation. */}
-          <ArrivalTicker />
+          {/* One sticky wrapper: header and ticker scroll together, on every route.
+              Do not put overflow:hidden on this wrapper; it must remain sticky. */}
+          <div className="zoorca-sticky-chrome">
+            <Suspense fallback={<div className="min-h-24 border-b bg-card" />}><SiteHeader /></Suspense>
+            <ArrivalTicker />
+          </div>
           {children}
           <SiteFooter />
           <SupportWidget />

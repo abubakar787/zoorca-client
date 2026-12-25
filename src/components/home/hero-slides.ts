@@ -49,14 +49,14 @@ export function publicPhoto(images: readonly string[]): string | null {
   return null;
 }
 
-/** Build a balanced two-round carousel from API results, not hard-coded product IDs.
- *  Each first-round category gets a slide, even if it has no suitable listing yet.
+/** Each category has up to five newest approved product slides, in category order.
+ *  Empty categories get one collection fallback; never fabricate listings.
  *  The original 75 text-card fixtures are intentionally excluded.
  *  Server's newest order is retained within each category.
  */
+export const HERO_PRODUCTS_PER_CATEGORY = 5;
 export function buildHeroSlides(results: readonly (readonly Listing[])[]): HeroSlide[] {
-  const first: HeroSlide[] = [];
-  const second: HeroSlide[] = [];
+  const slides: HeroSlide[] = [];
   const seen = new Set<string>();
   for (const [categoryIndex, category] of collections.entries()) {
     const candidates: HeroSlide[] = [];
@@ -79,16 +79,19 @@ export function buildHeroSlides(results: readonly (readonly Listing[])[]): HeroS
         orderHref: `/listings/${encodeURIComponent(item.id)}?intent=order`,
       });
       seen.add(item.id);
-      if (candidates.length === 2) break;
+      if (candidates.length === HERO_PRODUCTS_PER_CATEGORY) break;
     }
-    first.push(candidates[0] ?? {
-      kind: "collection", key: `${category.slug}:0`, category,
-      categoryHref: collectionHref(category.slug), image: category.image,
-      ...campaigns[category.slug],
-    });
-    if (candidates[1]) second.push(candidates[1]);
+    if (candidates.length) {
+      slides.push(...candidates);
+    } else {
+      slides.push({
+        kind: "collection", key: `${category.slug}:0`, category,
+        categoryHref: collectionHref(category.slug), image: category.image,
+        ...campaigns[category.slug],
+      });
+    }
   }
-  return [...first, ...second];
+  return slides;
 }
 
 /** Presentation key changes when the product itself changes after a refetch. */
