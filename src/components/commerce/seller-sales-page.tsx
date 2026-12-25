@@ -25,7 +25,7 @@ function SellerGuard({ title, path, children }: { title: string; path: string; c
 function SalesStatus({ order }: { order: Order }) {
   return <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-accent px-3 py-1 font-semibold capitalize text-primary">{order.status}</span><span className="rounded-full border px-3 py-1 capitalize">Payment: {order.paymentStatus}</span>{order.refundPending && <span className="rounded-full border px-3 py-1">Refund pending</span>}</div>;
 }
-function SalesList({ userId }: { userId: string }) {
+export function SalesList({ userId }: { userId: string }) {
   const [page, setPage] = useState(1);
   const query = useQuery({ queryKey: ["private", "seller-sales", userId, "list", page], queryFn: ({ signal }) => getSellerSales(page, signal), retry: false, staleTime: 0 });
   if (query.isPending) return <section className={panel} role="status">Loading sales…</section>;
@@ -36,7 +36,7 @@ function SalesList({ userId }: { userId: string }) {
     <Price amount={order.amount} /><Link href={"/dashboard/seller/sales/" + order.id} className={secondaryLink}>View sale</Link>
   </article>)}</div><Pagination page={page} totalPages={query.data.meta.totalPages} onChange={setPage} /></div>;
 }
-function SaleDetail({ id, userId }: { id: string; userId: string }) {
+export function SaleDetail({ id, userId }: { id: string; userId: string }) {
   const client = useQueryClient();
   const key = ["private", "seller-sales", userId, "detail", id] as const;
   const query = useQuery({ queryKey: key, queryFn: ({ signal }) => getOrder(id, signal), retry: false, staleTime: 0 });
@@ -52,6 +52,7 @@ function SaleDetail({ id, userId }: { id: string; userId: string }) {
     try {
       client.setQueryData(key, await shipOrder(id)); setConfirming(false);
       void client.invalidateQueries({ queryKey: ["private", "seller-sales", userId, "list"] });
+      void client.invalidateQueries({ queryKey: ["private", "seller-analytics", userId] });
     } catch { setError("Shipment could not be confirmed. Refresh the sale status before retrying."); }
     finally { lock.current = false; setBusy(false); }
   }
@@ -64,6 +65,7 @@ function SaleDetail({ id, userId }: { id: string; userId: string }) {
     <div className="flex flex-wrap items-center gap-4"><ProductThumb title={order.listingSnapshot.title} image={order.listingSnapshot.images[0]} /><div className="flex-1 space-y-2"><h2 className="font-heading text-2xl font-bold">{order.orderNumber}</h2><p>{order.listingSnapshot.title}</p><Price amount={order.amount} /><SalesStatus order={order} /></div><Button variant="outline" onClick={() => query.refetch()} disabled={query.isFetching || busy}>Refresh</Button></div>
     {order.shippingAddress && order.paymentStatus === "paid" && <div className="border-t pt-4 text-sm"><h3 className="font-semibold">Delivery information</h3><p className="mt-2">{order.shippingAddress.name} · {order.shippingAddress.phone}</p><p>{[order.shippingAddress.addressLine, order.shippingAddress.upazila, order.shippingAddress.district, order.shippingAddress.postalCode].filter(Boolean).join(", ")}</p></div>}
     {order.status === "confirmed" && order.paymentStatus === "paid" && !order.refundPending && (!confirming ? <Button onClick={() => setConfirming(true)}>Mark as shipped</Button> : <div className="space-y-3 rounded-lg border p-4"><p className="text-sm">Confirm only after dispatching this order. The buyer confirms delivery separately.</p><div className="flex flex-wrap gap-2"><Button onClick={ship} disabled={busy}>{busy ? "Updating…" : "Confirm shipment"}</Button><Button variant="outline" onClick={() => setConfirming(false)} disabled={busy}>Back</Button></div></div>)}
+    {order.statusHistory?.length ? <div className="border-t pt-4"><h3 className="font-semibold">Order timeline</h3><ol className="mt-3 space-y-3 border-l border-primary/30 pl-4">{order.statusHistory.map((entry,i)=><li key={entry.status+":"+entry.at+":"+i}><p className="capitalize font-medium">{entry.status}</p><p className="text-xs text-muted-foreground">{new Date(entry.at).toLocaleString("en-BD",{timeZone:"Asia/Dhaka"})}</p></li>)}</ol></div>:null}
     <FormError message={error} />
   </section>;
 }

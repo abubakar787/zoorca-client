@@ -5,13 +5,13 @@ import { useState } from "react";
 import { CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { secondaryLink } from "@/components/shared/styles";
-import { getPayments } from "@/services/payment";
+import { getPayments, getSellerPayments } from "@/services/payment";
 import { providerLabel } from "@/lib/payment-model";
 import { EmptyCommerce, panel, Pagination, Price, ProtectedCommerce } from "./commerce-ui";
 
-export function PaymentsContent({ userId, basePath = "/orders" }: { userId: string; basePath?: string }) {
+export function PaymentsContent({ userId, basePath = "/orders", sales = false }: { userId: string; basePath?: string; sales?: boolean }) {
   const [page, setPage] = useState(1);
-  const query = useQuery({ queryKey: ["private", "payments", userId, "list", page], queryFn: ({ signal }) => getPayments(page, signal), retry: false, staleTime: 0 });
+  const query = useQuery({ queryKey: ["private", "payments", userId, sales ? "sales-list" : "list", page], queryFn: ({ signal }) => sales ? getSellerPayments(page, signal) : getPayments(page, signal), retry: false, staleTime: 0 });
   if (query.isPending) return <section className={panel} role="status">Loading payment history…</section>;
   if (query.isError) return <section className={panel}>Could not load payments. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button></section>;
   if (!query.data.meta.total) return <EmptyCommerce title="No payments yet" description="Verified payment attempts for your orders will appear here." />;

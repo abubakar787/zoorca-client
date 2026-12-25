@@ -27,9 +27,9 @@ export function BuyerProfile(){const p=useBuyerProfile();return <div className="
 export function BuyerApplication(){
   const p=useBuyerProfile();const router=useRouter();
   const approved=p.role==="seller"&&p.sellerStatus==="approved"&&!p.sellerSuspended;
-  // V6 seller sales workspace is already live. V8 will provide the full seller overview.
-  useEffect(()=>{if(approved)router.replace("/dashboard/seller/sales");},[approved,router]);
-  if(approved)return <div className={panel} role="status">Opening your approved seller workspace… <Link href="/dashboard/seller/sales" className="text-primary underline">Continue</Link></div>;
+  // Approved sellers enter their own workspace.
+  useEffect(()=>{if(approved)router.replace("/dashboard/seller");},[approved,router]);
+  if(approved)return <div className={panel} role="status">Opening your approved seller workspace… <Link href="/dashboard/seller" className="text-primary underline">Continue</Link></div>;
   return <div className="space-y-4"><p className="text-sm text-muted-foreground">Submit your verification document and business details. Seller operations require admin approval.</p><ApplicationContent key={p.id} profile={p}/></div>;
 }
 
@@ -43,11 +43,12 @@ export function BuyerReviews(){
     {!q.data.data.length&&<div className={panel}><Star className="mb-3 text-primary"/><h2 className="font-heading text-xl font-bold">No reviews on this page</h2><p className="mt-2 text-sm text-muted-foreground">Open a delivered order to leave a review. Each eligible order can be reviewed once.</p></div>}
     <div className="grid gap-4 xl:grid-cols-2">{q.data.data.map(r=><article key={r.id} className={panel}><p className="text-lg text-primary" aria-label={r.rating+" out of 5 stars"}>{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</p><p className="mt-2 whitespace-pre-wrap break-words">{r.comment}</p><p className="mt-2 text-xs text-muted-foreground">{dashboardDate(r.createdAt)} · {r.isRemoved?"Removed by moderation":"Submitted"}</p><Link href={ordersPath+"/"+r.orderId} className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">View order</Link></article>)}</div><Pagination page={page} totalPages={q.data.meta.totalPages} onChange={setPage}/></>;
 }
-export function BuyerNotifications(){
-  const p=useBuyerProfile();const client=useQueryClient();
+export function BuyerNotifications(){const p=useBuyerProfile();return <NotificationsContent key={p.id} userId={p.id}/>;}
+export function NotificationsContent({userId,sellerView=false}:{userId:string;sellerView?:boolean}){
+  const client=useQueryClient();
   const [page,setPage]=useState(1);const [filter,setFilter]=useState<NotificationFilter>("all");
   const [busy,setBusy]=useState<string|null>(null);const lock=useRef(false);
-  const key=["private","notifications",p.id] as const;
+  const key=["private","notifications",userId] as const;
   const q=useQuery({queryKey:[...key,"list",page,filter],queryFn:({signal})=>getNotifications(page,filter,signal),retry:false,staleTime:0});
   async function read(id?:string){
     if(lock.current)return;lock.current=true;setBusy(id??"all");
@@ -63,6 +64,6 @@ export function BuyerNotifications(){
     {q.isPending?<div className={panel} role="status">Loading notifications…</div>:q.isError?<div className={panel} role="alert">Could not load notifications. <Button variant="outline" onClick={()=>q.refetch()}>Retry</Button></div>:<>
       <p className="text-sm text-muted-foreground">{q.data.meta.total} notifications · {q.data.meta.unreadCount} unread</p>
       {!q.data.data.length&&<div className={panel}><Bell className="mb-3 text-primary"/><h2 className="font-heading text-xl font-bold">You're all caught up</h2><p className="mt-2 text-sm text-muted-foreground">Updates about purchases, payments and your seller application will appear here.</p></div>}
-      <div className="space-y-3">{q.data.data.map(n=>{const href=notificationHref(n);return <article key={n.id} className={`flex flex-wrap items-start gap-3 rounded-2xl border p-4 ${n.isRead?"bg-card":"border-primary/30 bg-accent/50"}`}><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary"><Bell size={18}/></div><div className="min-w-[160px] flex-1 space-y-1"><p className="font-semibold">{n.title}{!n.isRead&&<span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">New</span>}</p><p className="break-words text-sm">{n.message}</p><p className="text-xs text-muted-foreground">{dashboardDate(n.createdAt)}</p>{href&&<Link href={href} className="inline-block text-sm font-semibold text-primary hover:underline">View details</Link>}</div>{!n.isRead&&<Button variant="outline" size="sm" disabled={busy!==null} onClick={()=>read(n.id)}>{busy===n.id?"Updating…":"Mark read"}</Button>}</article>;})}</div><Pagination page={page} totalPages={q.data.meta.totalPages} onChange={setPage}/>
+      <div className="space-y-3">{q.data.data.map(n=>{const href=sellerView&&n.resourceId&&n.resourceType==="listing"&&n.type==="listing_moderation"?"/dashboard/seller/listings/"+n.resourceId+"/edit":sellerView&&n.resourceId&&n.resourceType==="order"&&["paid_order_received","order_delivered"].includes(n.type)?"/dashboard/seller/sales/"+n.resourceId:notificationHref(n);return <article key={n.id} className={`flex flex-wrap items-start gap-3 rounded-2xl border p-4 ${n.isRead?"bg-card":"border-primary/30 bg-accent/50"}`}><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary"><Bell size={18}/></div><div className="min-w-[160px] flex-1 space-y-1"><p className="font-semibold">{n.title}{!n.isRead&&<span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">New</span>}</p><p className="break-words text-sm">{n.message}</p><p className="text-xs text-muted-foreground">{dashboardDate(n.createdAt)}</p>{href&&<Link href={href} className="inline-block text-sm font-semibold text-primary hover:underline">View details</Link>}</div>{!n.isRead&&<Button variant="outline" size="sm" disabled={busy!==null} onClick={()=>read(n.id)}>{busy===n.id?"Updating…":"Mark read"}</Button>}</article>;})}</div><Pagination page={page} totalPages={q.data.meta.totalPages} onChange={setPage}/>
     </>}</>;
 }

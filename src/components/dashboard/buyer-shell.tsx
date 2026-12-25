@@ -70,7 +70,7 @@ function Workspace({profile,path,children}:{profile:Profile;path:string;children
           return <Link key={href} href={href} aria-current={selected?"page":undefined} onClick={()=>setOpen(false)} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${selected?"bg-primary text-primary-foreground shadow-sm":"hover:bg-accent hover:text-primary"}`}><Icon className="size-4 shrink-0"/>{label}{segment==="/notifications"&&!!unread.data&&<span className="ml-auto text-xs">{unread.data}</span>}</Link>;
         })}</nav>
         <div className="mt-3 grid gap-2 border-t pt-3"><Link href="/listings" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-primary hover:bg-accent"><Store size={16}/> Continue shopping</Link>
-          {profile.role==="seller"&&profile.sellerStatus==="approved"&&!profile.sellerSuspended&&<Link href="/dashboard/seller/sales" className="rounded-xl px-3 py-2 text-sm font-semibold text-primary hover:bg-accent">Seller workspace</Link>}
+          {profile.role==="seller"&&profile.sellerStatus==="approved"&&!profile.sellerSuspended&&<Link href="/dashboard/seller" className="rounded-xl px-3 py-2 text-sm font-semibold text-primary hover:bg-accent">Seller workspace</Link>}
           <button type="button" disabled={busy} onClick={exit} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-accent disabled:opacity-50"><LogOut size={16}/>{busy?"Logging out…":"Log out"}</button></div>
       </aside>
       <main className="min-w-0 space-y-5" id="buyer-content">{children}</main>

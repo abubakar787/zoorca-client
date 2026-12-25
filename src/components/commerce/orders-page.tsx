@@ -73,7 +73,7 @@ export function OrderContent({ id, userId, resultPage, basePath = "/orders" }: {
         </ol> : <p className="mt-3 text-sm text-muted-foreground">No timeline entries available. Current status: {order.status}.</p>}
       </section></div>
       <div className="space-y-5">
-        <PaymentPanel key={order.id + ":payment"} order={order} userId={userId} resultPage={resultPage} refreshOrder={refreshOrder} historyPath={basePath === "/dashboard/user/orders" ? "/dashboard/user/payments" : "/payments"} />
+        <PaymentPanel key={order.id + ":payment"} order={order} userId={userId} resultPage={resultPage} refreshOrder={refreshOrder} historyPath={basePath === "/dashboard/user/orders" || basePath === "/dashboard/seller/purchases" ? "/dashboard/user/payments" : "/payments"} />
         <OrderActions key={order.id + ":actions"} order={order} userId={userId} onOrderChange={onOrderChange} />
       </div>
     </div>

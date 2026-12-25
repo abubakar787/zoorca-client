@@ -121,7 +121,7 @@ function AccountContent({ profile }: { profile: Profile }) {
           <Link href="/orders" className={secondaryLink}>My orders</Link>
           <Link href="/payments" className={secondaryLink}>Payment history</Link>
         </>}
-        {profile.role === "seller" && profile.sellerStatus === "approved" && !profile.sellerSuspended && !profile.isBanned && <Link href="/dashboard/seller/sales" className={secondaryLink}>My sales</Link>}
+        {profile.role === "seller" && profile.sellerStatus === "approved" && !profile.sellerSuspended && !profile.isBanned && <Link href="/dashboard/seller" className={secondaryLink}>Seller dashboard</Link>}
         {(canApply(profile) || profile.sellerStatus !== null) && profile.role !== "admin" && <Link href="/seller/apply" className={primaryLink}>{profile.sellerStatus ? "Seller application" : "Start selling"}</Link>}
         <Button variant="outline" onClick={exit} disabled={busy}>{busy ? "Logging out…" : "Log out"}</Button>
       </div>

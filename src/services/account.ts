@@ -96,7 +96,7 @@ export async function startGoogle(callbackPath: string) {
 export async function updateProfile(data: { name?: string; phone?: string | null; address?: string | null; image?: string | null }) {
   return (await privateRequest("/users/me", profileResponse, json(data, "PATCH"))).data;
 }
-export async function uploadImage(file: File, purpose: "profile" | "verification") {
+export async function uploadImage(file: File, purpose: "profile" | "verification" | "product") {
   const error = imageError(file);
   if (error) throw new AccountError(400, error);
   const body = new FormData();

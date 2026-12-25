@@ -41,6 +41,9 @@ export async function createReview(orderId: string, rating: number, comment: str
   return (await privateRequest("/reviews", response(reviewSchema), json(reviewInputSchema.parse({ orderId: id(orderId), rating, comment })))).data;
 }
 
+export function getSellerPayments(page:number, signal?:AbortSignal) {
+  return privateRequest("/payments/sales?page=" + z.number().int().positive().parse(page) + "&limit=12", paymentListSchema, {signal});
+}
 export function getSellerSales(page: number, signal?: AbortSignal) {
   return privateRequest("/seller/sales?page=" + page + "&limit=12", z.object({ success: z.literal(true), data: z.array(orderSchema), meta: pageMeta }), { signal });
 }
