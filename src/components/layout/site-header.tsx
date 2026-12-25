@@ -9,16 +9,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { siteConfig, supportLinks } from "@/config/site";
 import { navigation } from "@/config/navigation";
-import { container, primaryLink, secondaryLink } from "@/components/shared/styles";
+import { container } from "@/components/shared/styles";
 import { BangladeshClock } from "./bangladesh-clock";
 import { ThemeToggle } from "./theme-toggle";
 import { SocialLinks } from "./social-links";
+import { CategoryMegaMenu, MobileCategoryMenu } from "./category-mega-menu";
+import { AccountNavigation } from "./account-navigation";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  // This is the guest header. Session-aware account navigation follows in the auth phase.
+  // Keep the existing category menu, clock, theme, and sticky header. Account state comes from the authenticated API.
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
       <div className="bg-[#35243F] text-white text-xs">
@@ -47,32 +49,32 @@ export function SiteHeader() {
           <Button type="submit" variant="ghost" size="icon" aria-label="Search"><Search className="size-5" /></Button>
         </form>
         <nav aria-label="Main navigation" className="hidden items-center gap-4 text-sm font-medium xl:flex">
-          {navigation.map(item => <Link key={item.href} href={item.href}
-            aria-current={pathname === item.href ? "page" : undefined}
-            className={pathname === item.href ? "text-primary" : "text-foreground hover:text-primary"}>{item.label}</Link>)}
+          {navigation.map(item => item.href === "/categories"
+            ? <CategoryMegaMenu key={item.href} active={pathname === item.href} />
+            : <Link key={item.href} href={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
+              className={pathname === item.href ? "text-primary" : "text-foreground hover:text-primary"}>{item.label}</Link>)}
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
-          <Link href="/login" className={`${secondaryLink} hidden xl:inline-flex`}>Log in</Link>
-          <Link href="/register" className={`${primaryLink} hidden xl:inline-flex`}>Register</Link>
+          <AccountNavigation />
           <Button variant="ghost" size="icon" className="xl:hidden" type="button"
             onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? "Close navigation" : "Open navigation"}>
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </Button>
         </div>
       </div>
-      {open && <div id="mobile-navigation" className={`${container} space-y-4 border-t py-4 xl:hidden`}>
+      {open && <div id="mobile-navigation" className={`${container} max-h-[65dvh] space-y-4 overflow-y-auto border-t py-4 xl:hidden`}>
         <form action="/listings" method="get" className="flex gap-2">
           <Input name="q" maxLength={100} placeholder="Search products" aria-label="Search products" />
           <Button type="submit" aria-label="Search"><Search className="size-4" /></Button>
         </form>
         <nav aria-label="Mobile navigation" className="grid gap-1">
-          {navigation.map(item => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-accent">{item.label}</Link>)}
+          {navigation.map(item => item.href === "/categories"
+            ? <MobileCategoryMenu key={item.href} onNavigate={() => setOpen(false)} />
+            : <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 hover:bg-accent">{item.label}</Link>)}
         </nav>
-        <div className="grid grid-cols-2 gap-3">
-          <Link href="/login" onClick={() => setOpen(false)} className={secondaryLink}>Log in</Link>
-          <Link href="/register" onClick={() => setOpen(false)} className={primaryLink}>Register</Link>
-        </div>
+        <AccountNavigation mobile onNavigate={() => setOpen(false)} />
       </div>}
     </header>
   );

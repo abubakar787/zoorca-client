@@ -35,10 +35,10 @@ export function ProductShare({ url, title }: Props) {
   }
 
   const channels = [
-    { name: "Facebook", href: targets.facebook, icon: <span className="font-bold text-base" aria-hidden="true">f</span> },
+    { name: "Facebook", href: targets.facebook, icon: <span aria-hidden="true" className="inline-flex size-4 items-center justify-center rounded-sm bg-[#1877F2] text-sm font-bold leading-none text-white">f</span> },
     { name: "WhatsApp", href: targets.whatsapp, icon: <MessageCircle size={16} aria-hidden="true" /> },
-    { name: "LinkedIn", href: targets.linkedin, icon: <span className="font-bold text-base" aria-hidden="true">in</span> },
-    { name: "X", href: targets.x, icon: <span className="text-base leading-none" aria-hidden="true">ð•</span> },
+    { name: "LinkedIn", href: targets.linkedin, icon: <span aria-hidden="true" className="inline-flex size-4 items-center justify-center rounded-sm bg-[#0A66C2] text-[10px] font-bold leading-none text-white">in</span> },
+    { name: "X", href: targets.x, icon: <span className="text-base leading-none" aria-hidden="true">𝕏</span> },
   ];
 
   // Keep every action useful in development without sending a dead localhost
