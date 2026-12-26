@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
-import { listingSchema, listingsResponseSchema, tickerResponseSchema, aiResponseSchema } from "@/types/catalog";
+import { listingSchema, listingsResponseSchema, tickerResponseSchema, aiResponseSchema, type AiFilters } from "@/types/catalog";
 
 /** Public requests only. Authenticated requests will have their own service. */
 async function request<T>(path: string, schema: z.ZodType<T>, options?: RequestInit): Promise<T> {
@@ -21,12 +21,19 @@ export function getListing(id: string, signal?: AbortSignal) {
 export function getTicker(signal?: AbortSignal) {
   return request("/product-updates", tickerResponseSchema, { signal });
 }
-export function chatWithAssistant(message: string, language: "en" | "bn") {
-  // API key remains on Express. The real backend still enforces permitted origins and rate limits.
-  return request("/ai/chat", aiResponseSchema, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, language, context: [] }),
+export class AssistantRequestError extends Error {
+  constructor(public readonly status: number) { super("Assistant request failed"); }
+}
+export async function chatWithAssistant(message: string, language: "en" | "bn", previousFilters?: AiFilters, signal?: AbortSignal) {
+  // Only public search criteria are carried over; no raw transcripts, session or API key.
+  const response = await fetch(siteConfig.apiOrigin + "/api/v1/ai/chat", {
+    method: "POST", cache: "no-store", credentials: "omit", redirect: "error",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(40_000)]) : AbortSignal.timeout(40_000),
+    body: JSON.stringify({ message, language, context: [], previousFilters }),
   });
+  if (!response.ok) throw new AssistantRequestError(response.status);
+  return aiResponseSchema.parse(await response.json());
 }
 export const formatPrice = (price: number, currency = "BDT") =>
   new Intl.NumberFormat("en-BD", { style: "currency", currency, maximumFractionDigits: 2 }).format(price);

@@ -11,7 +11,7 @@ import { getListings } from "@/services/storefront";
 import { ProductCard, ProductSkeleton } from "./product-card";
 
 // Only forward query parameters supported by the Express validator.
-const filterKeys = ["q", "category", "condition", "minPrice", "maxPrice", "location", "sort", "page"] as const;
+const filterKeys = ["q", "category", "condition", "minPrice", "maxPrice", "location", "size", "color", "sort", "page"] as const;
 const fieldClass = "mt-1 w-full min-h-10 rounded-lg border border-input bg-background px-3 text-sm";
 
 export function CatalogBrowser() {
@@ -59,6 +59,12 @@ export function CatalogBrowser() {
         </label>
         <label className="block text-sm font-medium">Location
           <Input name="location" maxLength={100} defaultValue={search.get("location") ?? ""} className="mt-1" placeholder="e.g. Cumilla" />
+        </label>
+        <label className="block text-sm font-medium">Size
+          <Input name="size" maxLength={40} defaultValue={search.get("size") ?? ""} className="mt-1" placeholder="e.g. 42 or XL" />
+        </label>
+        <label className="block text-sm font-medium">Color
+          <Input name="color" maxLength={40} defaultValue={search.get("color") ?? ""} className="mt-1" placeholder="e.g. Black" />
         </label>
         <label className="block text-sm font-medium">Sort
           <select name="sort" defaultValue={search.get("sort") ?? "newest"} className={fieldClass}>
