@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { primaryLink } from "@/components/shared/styles";
 import { useAccount, useAccountActions } from "@/hooks/use-account";
-import { emailSchema, nameSchema, passwordSchema, imageError, safeReturnTo } from "@/lib/auth-model";
+import { emailSchema, nameSchema, passwordSchema, imageError, loginReturnTo, dashboardHome } from "@/lib/auth-model";
 import { AccountError, googleEnabled, recoveryEnabled, register, signIn, startGoogle, uploadProfilePhoto } from "@/services/account";
 import { AuthShell } from "./auth-shell";
 import { fieldClass, FormError, PasswordField } from "./fields";
@@ -29,7 +29,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(false);
   const [error, setError] = useState(params.get("oauth") === "error" ? "Google sign-in was not completed. Try again or use email." : "");
-  const destination = intent === "sell" ? "/seller/apply" : safeReturnTo(params.get("next"));
+  const destination = loginReturnTo(params.get("next"), intent);
   const alternateQuery = intent === "sell" ? "?intent=sell" : params.get("next") ? "?next=" + encodeURIComponent(destination) : "";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -54,7 +54,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         await register(name.trim(), validEmail.data, password);
         setCreated(true);
       } else await signIn(validEmail.data, password, remember);
-      await establishSession();
+      const profile = await establishSession();
       if (registering && photo) {
         try { updateCache(await uploadProfilePhoto(photo)); }
         catch {
@@ -64,7 +64,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         }
       }
       toast.success(registering ? "Welcome to Zoorca" : "You are signed in");
-      router.replace(destination);
+      router.replace(destination === "/dashboard" ? dashboardHome(profile) : destination);
       router.refresh();
     } catch (failure) {
       // Never reveal whether a particular email exists.
@@ -85,7 +85,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     {account.isPending ? <p role="status" className="text-sm text-muted-foreground">Checking your session…</p>
     : account.isSuccess && account.data ? <div className="space-y-4">
       <p className="text-sm">You are signed in as <strong>{account.data.name}</strong>.</p>
-      <Link href={destination} className={primaryLink}>Continue {intent === "sell" || destination === "/seller/apply" ? "to seller application" : destination === "/account" ? "to your account" : "shopping"}</Link>
+      <Link href={destination === "/dashboard" ? dashboardHome(account.data) : destination} className={primaryLink}>Continue {intent === "sell" || destination === "/seller/apply" ? "to seller application" : destination === "/dashboard" ? "to dashboard" : destination === "/account" ? "to your account" : "shopping"}</Link>
     </div> : <>
       {account.isError && <p className="mb-3 text-sm text-muted-foreground">Could not check your existing session. You can retry by signing in.</p>}
       {googleEnabled && <div className="mb-5 space-y-3">

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useAccountActions } from "@/hooks/use-account";
-import { canApply, nameSchema, passwordSchema, roleLabel, imageError, type Profile } from "@/lib/auth-model";
+import { canApply, dashboardHome, nameSchema, passwordSchema, roleLabel, imageError, type Profile } from "@/lib/auth-model";
 import { changePassword, updateProfile, uploadProfilePhoto } from "@/services/account";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -113,15 +113,15 @@ function AccountContent({ profile }: { profile: Profile }) {
       <div><h1 className="break-words font-heading text-2xl font-bold">{profile.name}</h1><p className="mt-1 break-all text-sm text-muted-foreground">{profile.email}</p></div>
       <p className="inline-flex rounded-full bg-accent px-3 py-1 text-xs font-semibold text-primary">{roleLabel(profile)}</p>
       <div className="grid gap-2 border-t border-border pt-4">
+        {!profile.isBanned && <Link href={dashboardHome(profile)} className={primaryLink}>{profile.role === "admin" ? "Admin dashboard" : profile.role === "seller" ? "Seller workspace" : "Buyer dashboard"}</Link>}
         <Link href="/listings" className={secondaryLink}>Explore listings</Link>
         {profile.role !== "admin" && !profile.isBanned && <>
-          <Link href="/dashboard/user" className={primaryLink}>Buyer dashboard</Link>
+          {profile.role === "seller" && <Link href="/dashboard/user" className={secondaryLink}>Buyer dashboard</Link>}
           <Link href="/cart" className={secondaryLink}>Shopping cart</Link>
           <Link href="/wishlist" className={secondaryLink}>My wishlist</Link>
           <Link href="/orders" className={secondaryLink}>My orders</Link>
           <Link href="/payments" className={secondaryLink}>Payment history</Link>
         </>}
-        {profile.role === "seller" && profile.sellerStatus === "approved" && !profile.sellerSuspended && !profile.isBanned && <Link href="/dashboard/seller" className={secondaryLink}>Seller dashboard</Link>}
         {(canApply(profile) || profile.sellerStatus !== null) && profile.role !== "admin" && <Link href="/seller/apply" className={primaryLink}>{profile.sellerStatus ? "Seller application" : "Start selling"}</Link>}
         <Button variant="outline" onClick={exit} disabled={busy}>{busy ? "Logging out…" : "Log out"}</Button>
       </div>

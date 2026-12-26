@@ -32,9 +32,12 @@ export function safeReturnTo(value?: string | null): string {
   try {
     const url = new URL(value, "https://zoorca.invalid");
     if (url.origin !== "https://zoorca.invalid" || url.hash) return "/account";
-    if (["/account", "/seller/apply", "/listings", "/cart", "/wishlist", "/checkout", "/orders", "/payments", "/dashboard/seller/sales"].includes(url.pathname) ||
+    if (["/account", "/dashboard", "/seller/apply", "/listings", "/cart", "/wishlist", "/checkout", "/orders", "/payments", "/dashboard/seller/sales"].includes(url.pathname) ||
         /^\/(?:listings|orders)\/[a-f0-9]{24}$/i.test(url.pathname) ||
         /^\/payment\/[a-f0-9]{24}\/result$/i.test(url.pathname) ||
+        /^\/dashboard\/admin(?:\/(?:users|sellers|applications|listings|categories|orders|transactions|reviews|profile|notifications))?$/.test(url.pathname) ||
+        /^\/dashboard\/admin\/(?:applications|listings|orders)\/[a-f0-9]{24}$/i.test(url.pathname) ||
+        /^\/dashboard\/admin\/(?:users|sellers)\/[a-zA-Z0-9_-]{1,128}$/.test(url.pathname) ||
         /^\/dashboard\/seller(?:\/(?:listings|listings\/create|sales|purchases|payments|notifications|profile))?$/.test(url.pathname) ||
         /^\/dashboard\/seller\/(?:sales|purchases)\/[a-f0-9]{24}$/i.test(url.pathname) ||
         /^\/dashboard\/seller\/listings\/[a-f0-9]{24}\/edit$/i.test(url.pathname) ||
@@ -60,4 +63,20 @@ export function roleLabel(profile: Profile): string {
   if (profile.role === "seller" && profile.sellerStatus === "approved") return "Approved seller";
   if (profile.sellerStatus === "rejected") return "Buyer · application rejected";
   return "Buyer";
+}
+
+/** Choose the default workspace using only a server-confirmed account role.
+ * Each dashboard and its APIs still enforce their own authorization. */
+export function dashboardHome(profile: Profile): "/dashboard/admin" | "/dashboard/seller" | "/dashboard/user" | "/unauthorized" {
+  if (profile.isBanned) return "/unauthorized";
+  if (profile.role === "admin") return "/dashboard/admin";
+  // Seller workspace renders the application/status panel if not approved.
+  if (profile.role === "seller") return "/dashboard/seller";
+  return "/dashboard/user";
+}
+
+/** Explicit valid destinations (e.g. checkout) take precedence after login. */
+export function loginReturnTo(next: string | null, intent: "buy" | "sell"): string {
+  if (intent === "sell") return "/seller/apply";
+  return next ? safeReturnTo(next) : "/dashboard";
 }

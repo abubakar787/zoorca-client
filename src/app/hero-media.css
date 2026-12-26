@@ -11,7 +11,14 @@
 .zoorca-sticky-chrome > header {
   position: relative;
   top: auto;
-  z-index: auto;
+  z-index: 2;
+}
+/* Keep the animated ticker (container/transform stacking contexts) behind
+   header disclosures, without sacrificing sticky positioning. */
+.zoorca-sticky-chrome > section {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
 }
 .zoorca-hero-stage-grid {
   display: grid;

@@ -22,6 +22,7 @@ export function useAccount() {
     data: hydrated ? query.data : undefined,
     isPending: !hydrated || query.isPending,
     isError: hydrated && query.isError,
+    error: hydrated ? query.error : null,
     isSuccess: hydrated && query.isSuccess,
     isFetching: hydrated && query.isFetching,
     refetch: query.refetch,

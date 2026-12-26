@@ -8,6 +8,16 @@ import type { Profile } from "@/lib/auth-model";
 import { primaryLink, secondaryLink } from "@/components/shared/styles";
 import { Button } from "@/components/ui/button";
 import { FormError } from "./fields";
+import { AccountError } from "@/services/account";
+
+function accountProblem(error:unknown){
+  if(!(error instanceof AccountError))return "The session service could not be confirmed. Try again.";
+  if(error.status===0)return "Cannot reach the account API. Check your internet, server availability and allowed frontend origin.";
+  if(error.status===403)return "The server denied account access (403). Check auth configuration or account restrictions.";
+  if(error.status===404)return "The account API endpoint is unavailable (404). Check the backend URL and deployment.";
+  if(error.status===502)return "The account API returned an unexpected response (502). Check the deployed API version.";
+  return "Account service returned HTTP "+error.status+". Retry after the service is available.";
+}
 
 export function AccountGuard({ path, children }: { path: string; children: (profile: Profile) => ReactNode }) {
   const account = useAccount();
@@ -18,15 +28,15 @@ export function AccountGuard({ path, children }: { path: string; children: (prof
   async function exit() {
     setBusy(true); setError("");
     try { await logout(); router.replace("/login"); router.refresh(); }
-    catch { setError("Could not log out. Please try again."); }
+    catch { setError("Logout could not be confirmed. Try again when the account service is available."); }
     finally { setBusy(false); }
   }
   if (account.isPending) return <section className="mx-auto max-w-xl rounded-xl border bg-card p-8" role="status">Checking account…</section>;
   if (account.isError) return <section className="mx-auto max-w-xl space-y-4 rounded-xl border bg-card p-8">
     <h1 className="font-heading text-2xl font-bold">Unable to access account</h1>
-    <p className="text-sm text-muted-foreground">Your session or connection could not be confirmed. No protected data is shown.</p>
+    <p className="text-sm text-muted-foreground">{accountProblem(account.error)} No protected data is shown.</p>
     <FormError message={error} />
-    <div className="flex flex-wrap gap-2"><Button type="button" onClick={() => account.refetch()} disabled={account.isFetching}>Retry</Button><Button type="button" variant="outline" onClick={exit} disabled={busy}>Log out</Button></div>
+    <div className="flex flex-wrap gap-2"><Button type="button" onClick={() => account.refetch()} disabled={account.isFetching}>Retry</Button><Button type="button" variant="outline" onClick={exit} disabled={busy}>Log out</Button><Link href={"/login?next="+encodeURIComponent(path)} className={secondaryLink}>Open login</Link></div>
   </section>;
   if (!account.data) return <section className="mx-auto max-w-xl space-y-4 rounded-xl border bg-card p-8">
     <h1 className="font-heading text-2xl font-bold">Log in to continue</h1>
