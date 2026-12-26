@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -10,9 +10,9 @@ import { Input } from "@/components/ui/input";
 import { siteConfig, supportLinks } from "@/config/site";
 import { navigation } from "@/config/navigation";
 import { container, primaryLink, secondaryLink } from "@/components/shared/styles";
-import { BangladeshClock } from "./bangladesh-clock";
-import { ThemeToggle } from "./theme-toggle";
-import { SocialLinks } from "./social-links";
+import { BangladeshClock } from "../layout/bangladesh-clock";
+import { ThemeToggle } from "../layout/theme-toggle";
+import { SocialLinks } from "../layout/social-links";
 import { CategoryMegaMenu, MobileCategoryMenu } from "./category-mega-menu";
 
 export function SiteHeader() {
@@ -44,7 +44,7 @@ export function SiteHeader() {
           </span>
         </Link>
         <form className="hidden min-w-0 flex-1 items-center gap-1 lg:flex" action="/listings" method="get">
-          <Input name="q" aria-label="Search fashion and footwear" placeholder="Search fashion, footwear and more…" maxLength={100} className="bg-background" />
+          <Input name="q" aria-label="Search fashion and footwear" placeholder="Search fashion, footwear and moreâ€¦" maxLength={100} className="bg-background" />
           <Button type="submit" variant="ghost" size="icon" aria-label="Search"><Search className="size-5" /></Button>
         </form>
         <nav aria-label="Main navigation" className="hidden items-center gap-4 text-sm font-medium xl:flex">
@@ -82,3 +82,4 @@ export function SiteHeader() {
     </header>
   );
 }
+
