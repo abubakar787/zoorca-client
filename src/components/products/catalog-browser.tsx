@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {getPublicCategories} from "@/services/public-marketplace";
+import { usePublicCategories } from "@/hooks/use-public-categories";
 import {orderedCategories} from "@/lib/public-marketplace-model";
 import { container, secondaryLink } from "@/components/shared/styles";
 import { getListings } from "@/services/storefront";
@@ -18,7 +18,7 @@ const fieldClass = "mt-1 w-full min-h-10 rounded-lg border border-input bg-backg
 
 export function CatalogBrowser() {
   const search = useSearchParams();
-  const categoriesQuery=useQuery({queryKey:["public","categories",1],queryFn:({signal})=>getPublicCategories(1,signal)});
+  const categoriesQuery=usePublicCategories();
   const categories=orderedCategories(categoriesQuery.data?.data??[]);
   const params = new URLSearchParams();
   for (const key of filterKeys) {

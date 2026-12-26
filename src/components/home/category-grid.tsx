@@ -1,17 +1,16 @@
 "use client";
 import Link from "next/link";
 import {useState} from "react";
-import {useQuery} from "@tanstack/react-query";
 import {Button} from "@/components/ui/button";
 import {container,secondaryLink} from "@/components/shared/styles";
-import {getPublicCategories} from "@/services/public-marketplace";
+import { usePublicCategories } from "@/hooks/use-public-categories";
 import {categoryPath,orderedCategories} from "@/lib/public-marketplace-model";
 import {CategoryPicture} from "@/components/catalog/category-picture";
 import {Pagination} from "@/components/commerce/commerce-ui";
 
 export function CategoryGrid({showHeading=true}:{showHeading?:boolean}){
  const [page,setPage]=useState(1);
- const q=useQuery({queryKey:["public","categories",page],queryFn:({signal})=>getPublicCategories(page,signal)});
+ const q=usePublicCategories(page);
  const categories=orderedCategories(q.data?.data??[]);
  const visible=showHeading?categories.slice(0,5):categories;
  return <section className={container+" py-10 md:py-14"}>

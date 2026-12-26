@@ -4,8 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import {useQuery} from "@tanstack/react-query";
-import {getPublicCategories} from "@/services/public-marketplace";
+import { usePublicCategories } from "@/hooks/use-public-categories";
 import {categoryPath,orderedCategories} from "@/lib/public-marketplace-model";
 import {CategoryPicture} from "@/components/catalog/category-picture";
 
@@ -15,7 +14,7 @@ import {CategoryPicture} from "@/components/catalog/category-picture";
  * No duplicated category data or extra dependencies.
  */
 export function CategoryMegaMenu({ active }: { active: boolean }) {
-  const q=useQuery({queryKey:["public","categories",1],queryFn:({signal})=>getPublicCategories(1,signal)});
+  const q=usePublicCategories();
   const categories=orderedCategories(q.data?.data??[]).slice(0,6);
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -98,7 +97,7 @@ export function CategoryMegaMenu({ active }: { active: boolean }) {
 
 /** Mobile: native disclosure is usable by touch and keyboard without hover. */
 export function MobileCategoryMenu({ onNavigate }: { onNavigate: () => void }) {
-  const q=useQuery({queryKey:["public","categories",1],queryFn:({signal})=>getPublicCategories(1,signal)});
+  const q=usePublicCategories();
   const categories=orderedCategories(q.data?.data??[]).slice(0,8);
   return (
     <details className="group rounded-lg border border-transparent open:border-border open:bg-card">
