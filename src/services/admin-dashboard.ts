@@ -18,6 +18,7 @@ export function adminQuery(page:number,filters:Filters={}){
 export async function getAdminAnalytics(months:number,signal?:AbortSignal){return (await privateRequest("/analytics/admin?months="+z.number().int().min(1).max(12).parse(months),envelope(adminAnalyticsSchema),{signal})).data;}
 export function getAdminUsers(page:number,filters:Filters,sellers=false,signal?:AbortSignal){return privateRequest(base+(sellers?"/sellers":"/users")+adminQuery(page,filters),list(userSummarySchema),{signal});}
 export async function getAdminUser(id:string,signal?:AbortSignal){return (await privateRequest(base+"/users/"+actorId(id),envelope(adminProfileSchema),{signal})).data;}
+export async function promoteSeller(id:string,reason:string){return (await privateRequest(base+"/users/"+actorId(id)+"/promote-seller",envelope(adminProfileSchema),json({reason:reasonSchema.parse(reason)}))).data;}
 export async function setUserBan(id:string,isBanned:boolean,reason:string){return (await privateRequest(base+"/users/"+actorId(id)+"/ban",envelope(adminProfileSchema),json({isBanned,reason:reasonSchema.parse(reason)}))).data;}
 export async function setSellerSuspension(id:string,sellerSuspended:boolean,reason:string){return (await privateRequest(base+"/sellers/"+actorId(id)+"/suspension",envelope(adminProfileSchema),json({sellerSuspended,reason:reasonSchema.parse(reason)}))).data;}
 export function getApplications(page:number,filters:Filters,signal?:AbortSignal){return privateRequest(base+"/seller-applications"+adminQuery(page,filters),list(applicationAdminSchema),{signal});}

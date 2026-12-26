@@ -1,3 +1,4 @@
+import { conditionLabel } from "@/lib/listing-condition";
 /** Shared, pure helpers for the canonical product URL and social share targets.
  * Public origin is explicit. Never build a public URL from an untrusted Host header.
  */
@@ -28,7 +29,7 @@ export function sharePhoto(images: readonly string[]): string | null {
 }
 
 export function shareSummary(item: Pick<Listing, "description" | "condition" | "price" | "currency">): string {
-  const condition = item.condition === "new" ? "New" : "Pre-owned";
+  const condition = conditionLabel(item.condition);
   const price = `${item.currency} ${new Intl.NumberFormat("en-BD", { maximumFractionDigits: 2 }).format(item.price)}`;
   const description = item.description.replace(/\s+/g, " ").trim();
   const prefix = `${condition} · ${price}`;

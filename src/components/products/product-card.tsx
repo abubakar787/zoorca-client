@@ -1,3 +1,4 @@
+import { conditionLabel } from "@/lib/listing-condition";
 import Image from "next/image";
 import Link from "next/link";
 import { ImageOff, MapPin } from "lucide-react";
@@ -21,7 +22,7 @@ export function ProductCard({ listing }: { listing: Listing }) {
           : <div className="grid h-full place-items-center text-muted-foreground"><ImageOff className="size-8" /></div>}
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className={`rounded-full px-2 py-1 font-semibold ${listing.condition === "new" ? "bg-status-success/10 text-status-success" : "bg-accent text-primary"}`}>{listing.condition === "new" ? "New" : "Pre-owned"}</span>
+        <span className={`rounded-full px-2 py-1 font-semibold ${listing.condition === "new" ? "bg-status-success/10 text-status-success" : "bg-accent text-primary"}`}>{conditionLabel(listing.condition)}</span>
         <span className="text-muted-foreground">{listing.category ?? "Fashion"}</span>
         {isDemo && <span className="rounded-full border border-primary/20 bg-accent px-2 py-1 font-semibold text-primary">Demo</span>}
       </div>

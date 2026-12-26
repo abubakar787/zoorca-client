@@ -1,3 +1,4 @@
+import { conditionLabel } from "@/lib/listing-condition";
 import type { AiFilters } from "@/types/catalog";
 
 // Construct a local route from a validated public filter snapshot.
@@ -21,7 +22,7 @@ export function assistantFilterLabels(filters: AiFilters, language: "en" | "bn")
     const min = filters.minPrice, max = filters.maxPrice;
     labels.push(min != null && max != null ? `৳${min}–${max}` : min != null ? `৳${min}+` : `≤ ৳${max}`);
   }
-  if (filters.condition) labels.push(filters.condition === "new" ? (bn ? "নতুন" : "New") : (bn ? "ব্যবহৃত" : "Pre-owned"));
+  if (filters.condition) labels.push(conditionLabel(filters.condition, bn ? "bn" : "en"));
   if (filters.size) labels.push((bn ? "সাইজ: " : "Size: ") + filters.size);
   if (filters.color) labels.push((bn ? "রং: " : "Color: ") + filters.color);
   if (filters.location) labels.push(filters.location);

@@ -1,3 +1,4 @@
+import { LISTING_CONDITIONS } from "@/lib/listing-condition";
 import { z } from "zod";
 import type { Profile } from "@/lib/auth-model";
 export const idSchema = z.string().regex(/^[a-f0-9]{24}$/i);
@@ -7,7 +8,7 @@ export const wishlistState = z.object({ listingId: idSchema, saved: z.boolean(),
 export const wishlistItem = z.object({
   listingId: idSchema, available: z.boolean(),
   listing: z.object({ id: idSchema, title: z.string(), price: z.number().nonnegative(), currency: z.string(),
-    condition: z.enum(["new", "used"]), location: z.string(), category: z.string().nullable(),
+    condition: z.enum(LISTING_CONDITIONS), location: z.string(), category: z.string().nullable(),
     categorySlug: z.string().nullable(), imageUrl: z.string().nullable(), href: z.string() }).nullable(),
 });
 export const shippingSchema = z.strictObject({

@@ -1,3 +1,4 @@
+import { LISTING_CONDITIONS } from "@/lib/listing-condition";
 import { z } from "zod";
 import { idSchema } from "@/lib/commerce-model";
 import type { Profile } from "@/lib/auth-model";
@@ -8,7 +9,7 @@ export const sellerStatusSchema=z.enum(["pending","active","rejected","sold"]);
 export const sellerListingSchema=z.object({
   id:idSchema,sellerId:z.string(),title:z.string(),description:z.string(),categoryId:idSchema,
   category:z.string().nullable(),categorySlug:z.string().nullable(),price:amount,currency:z.literal("BDT"),
-  condition:z.enum(["new","used"]),location:z.string(),images:z.array(z.string()).max(8),mediaIds:z.array(idSchema).max(8),
+  condition:z.enum(LISTING_CONDITIONS),location:z.string(),images:z.array(z.string()).max(8),mediaIds:z.array(idSchema).max(8),
   sizes:z.array(z.string()),colors:z.array(z.string()), status:sellerStatusSchema, isFeatured:z.boolean(),
   views:count,isArchived:z.boolean(),isReserved:z.boolean(),moderationReason:z.string().nullable(),
   revision:z.number().int().positive(),createdAt:z.string(),updatedAt:z.string(),
@@ -19,7 +20,7 @@ const attr=z.array(z.string().trim().min(1).max(40)).max(20);
 const price=z.number().finite().min(0.01).max(10_000_000).refine(v=>Math.abs(v*100-Math.round(v*100))<0.00001,"Use at most two decimals");
 export const listingInputSchema=z.strictObject({
   title:z.string().trim().min(3).max(150),description:z.string().trim().min(10).max(5000),categoryId:idSchema,
-  condition:z.enum(["new","used"]),price,location:z.string().trim().min(2).max(120),
+  condition:z.enum(LISTING_CONDITIONS),price,location:z.string().trim().min(2).max(120),
   mediaIds:z.array(idSchema).min(1).max(8).refine(ids=>new Set(ids.map(v=>v.toLowerCase())).size===ids.length,"Duplicate images"),
   sizes:attr,colors:attr,
 });

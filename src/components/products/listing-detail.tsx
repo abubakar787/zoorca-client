@@ -1,10 +1,14 @@
 "use client";
 
+import { conditionLabel } from "@/lib/listing-condition";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {PublicReviewPanel} from "@/components/catalog/public-review-panel";
+import {publicSellerId,sellerPath} from "@/lib/public-marketplace-model";
+import {recordPublicView} from "@/services/public-marketplace";
 import { Button } from "@/components/ui/button";
 import { container, primaryLink, secondaryLink } from "@/components/shared/styles";
 import { getListing, formatPrice } from "@/services/storefront";
@@ -18,6 +22,9 @@ export function ListingDetail({ initialListing, shareUrl }: { initialListing?: L
   const { id } = useParams<{ id: string }>();
   const [active, setActive] = useState(0);
   const query = useQuery({ queryKey: ["public", "listing", id], queryFn: ({ signal }) => getListing(id, signal), enabled: /^[a-f0-9]{24}$/i.test(id ?? ""), initialData: initialListing ? { success: true as const, data: initialListing } : undefined });
+  const counted=useRef<string|null>(null);
+  const currentId=query.data?.data.id;
+  useEffect(()=>{if(currentId&&counted.current!==currentId){counted.current=currentId;void recordPublicView(currentId).catch(()=>{});}},[currentId]);
   if (!/^[a-f0-9]{24}$/i.test(id ?? "")) return <main className={`${container} py-16`}>Listing not found. <Link href="/listings" className={secondaryLink}>Browse products</Link></main>;
   if (query.isPending) return <main className={`${container} py-16`} aria-label="Loading listing">Loading product…</main>;
   if (query.isError) return <main className={`${container} py-16`}>This listing could not be loaded. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button> <Link href="/listings" className={secondaryLink}>Browse products</Link></main>;
@@ -34,12 +41,12 @@ export function ListingDetail({ initialListing, shareUrl }: { initialListing?: L
         <div className="mt-3 flex flex-wrap gap-2">{images.map((url, index) => <button key={index} type="button" aria-label={`View product image ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)} className={`relative size-16 overflow-hidden rounded-lg border-2 ${active === index ? "border-primary" : "border-transparent"}`}><Image src={url} alt="" width={64} height={64} unoptimized sizes="64px" style={{ width: "100%", height: "100%" }} className="object-contain" /></button>)}</div>
       </div>
       <div className="space-y-5">
-        <p className="text-sm text-primary">{item.category} · {item.condition === "new" ? "New" : "Pre-owned"}</p>
+        <p className="text-sm text-primary">{item.category} · {conditionLabel(item.condition)}</p>
         <h1 className="font-heading text-3xl font-bold text-brand-plum md:text-4xl">{item.title}</h1>
         <p className="text-3xl font-bold text-primary">{formatPrice(item.price, item.currency)}</p>
         <p className="whitespace-pre-wrap leading-relaxed text-muted-foreground">{item.description}</p>
         <div className="space-y-2 border-y py-4 text-sm">
-          <p><strong>Location:</strong> {item.location}</p><p><strong>Seller:</strong> {item.seller?.name ?? "Approved seller"}</p>
+          <p><strong>Location:</strong> {item.location}</p><p><strong>Seller:</strong> {item.seller&&publicSellerId.safeParse(item.seller.id).success?<Link className="font-semibold text-primary hover:underline" href={sellerPath(item.seller.id)}>{item.seller.name} ↗</Link>:item.seller?.name??"Approved seller"}</p>
           {!!item.sizes?.length && <p><strong>Sizes:</strong> {item.sizes.join(", ")}</p>}
           {!!item.colors?.length && <p><strong>Colors:</strong> {item.colors.join(", ")}</p>}
         </div>
@@ -48,5 +55,6 @@ export function ListingDetail({ initialListing, shareUrl }: { initialListing?: L
         <ProductShare key={"share-" + item.id} url={shareUrl} title={item.title} />
       </div>
     </div>
+    <PublicReviewPanel key={item.id} kind="listing" id={item.id}/>
   </main>;
 }

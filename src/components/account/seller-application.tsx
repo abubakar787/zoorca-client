@@ -58,6 +58,7 @@ export function ApplicationContent({ profile }: { profile: Profile }) {
       <Button type="button" variant="outline" onClick={() => { void query.refetch(); void client.invalidateQueries({queryKey: ACCOUNT_QUERY_KEY}); }}>Refresh status</Button>
     </section>}
     {allowed ? <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-card p-5 sm:p-7">
+      {!item && profile.sellerStatus === "pending" && <p className="text-sm text-muted-foreground">Complete your application below. Admin review starts after you submit the verification document.</p>}
       <label className={fieldClass}>Business name<Input required minLength={2} maxLength={100} value={name} onChange={e => setName(e.target.value)} disabled={busy} /></label>
       <label className={fieldClass}>Describe your business<textarea required minLength={10} maxLength={1000} rows={5} value={description} onChange={e => setDescription(e.target.value)} disabled={busy} className="block w-full rounded-lg border border-input bg-background p-3 text-sm" /></label>
       <label className={fieldClass}>Verification document<Input type="file" required accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e => { setFile(e.target.files?.[0] ?? null); setMediaId(null); }} className="h-auto py-2" /><span className="text-xs font-normal text-muted-foreground">One JPEG, PNG or WebP image, maximum 4 MB. Private upload for authorized review; not displayed on your public profile.</span></label>

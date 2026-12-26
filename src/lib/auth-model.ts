@@ -35,7 +35,7 @@ export function safeReturnTo(value?: string | null): string {
     if (["/account", "/dashboard", "/seller/apply", "/listings", "/cart", "/wishlist", "/checkout", "/orders", "/payments", "/dashboard/seller/sales"].includes(url.pathname) ||
         /^\/(?:listings|orders)\/[a-f0-9]{24}$/i.test(url.pathname) ||
         /^\/payment\/[a-f0-9]{24}\/result$/i.test(url.pathname) ||
-        /^\/dashboard\/admin(?:\/(?:users|sellers|applications|listings|categories|orders|transactions|reviews|profile|notifications|sales-recovery))?$/.test(url.pathname) ||
+        /^\/dashboard\/admin(?:\/(?:users|sellers|applications|listings|categories|orders|transactions|reviews|profile|notifications|sales-recovery|product-updates))?$/.test(url.pathname) ||
         /^\/dashboard\/admin\/(?:applications|listings|orders)\/[a-f0-9]{24}$/i.test(url.pathname) ||
         /^\/dashboard\/admin\/(?:users|sellers)\/[a-zA-Z0-9_-]{1,128}$/.test(url.pathname) ||
         /^\/dashboard\/seller(?:\/(?:listings|listings\/create|sales|purchases|payments|notifications|profile))?$/.test(url.pathname) ||
@@ -59,7 +59,7 @@ export function initials(name: string): string {
 export function roleLabel(profile: Profile): string {
   if (profile.role === "admin") return "Administrator";
   if (profile.sellerSuspended) return "Seller access suspended";
-  if (profile.sellerStatus === "pending") return "Seller application pending";
+  if (profile.sellerStatus === "pending") return "Seller approval pending";
   if (profile.role === "seller" && profile.sellerStatus === "approved") return "Approved seller";
   if (profile.sellerStatus === "rejected") return "Buyer · application rejected";
   return "Buyer";

@@ -36,6 +36,9 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {capable:true,title:"Zoorca",statusBarStyle:"default"},
+  icons: {apple:"/pwa/icon-192.png"},
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

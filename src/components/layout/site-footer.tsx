@@ -1,12 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { collections, collectionHref, navigation } from "@/config/navigation";
+import { navigation } from "@/config/navigation";
+import {FooterCategories} from "@/components/catalog/footer-categories";
 import { siteConfig, supportLinks } from "@/config/site";
 import { container } from "@/components/shared/styles";
 import { SocialLinks } from "./social-links";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {InstallApp} from "@/components/pwa/install-app";
 
 export function SiteFooter() {
   return (
@@ -18,12 +20,11 @@ export function SiteFooter() {
           </Link>
           <p className="text-sm leading-relaxed text-white/80">{siteConfig.description}</p>
           <SocialLinks />
+          <InstallApp/>
         </div>
         <div>
           <h2 className="mb-4 text-base font-semibold">Shop</h2>
-          <ul className="space-y-2 text-sm text-white/85">
-            {collections.map(item => <li key={item.slug}><Link className="hover:underline" href={collectionHref(item.slug)}>{item.name}</Link></li>)}
-          </ul>
+          <FooterCategories/>
         </div>
         <div>
           <h2 className="mb-4 font-semibold">Contact & support</h2>
@@ -36,7 +37,7 @@ export function SiteFooter() {
         </div>
         <div>
           <h2 className="mb-4 font-semibold">Explore Zoorca</h2>
-          <ul className="mb-5 space-y-2 text-sm text-white/85">{navigation.slice(1).map(item => <li key={item.href}><Link href={item.href} className="hover:underline">{item.label}</Link></li>)}</ul>
+          <ul className="mb-5 space-y-2 text-sm text-white/85">{navigation.slice(1).map(item => <li key={item.href}><Link href={item.href} className="hover:underline">{item.label}</Link></li>)}{[{href:"/terms",label:"Terms"},{href:"/privacy",label:"Privacy"},{href:"/return-policy",label:"Returns & payment support"}].map(item=><li key={item.href}><Link href={item.href} className="hover:underline">{item.label}</Link></li>)}</ul>
           {/* Newsletter backend is not present yet. Do not accept an email or fabricate a successful signup. */}
           <h2 className="font-semibold">Newsletter</h2>
           <div className="mt-3 flex max-w-xs flex-col gap-2">

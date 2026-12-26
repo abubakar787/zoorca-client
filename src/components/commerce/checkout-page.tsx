@@ -1,4 +1,5 @@
 "use client";
+import { conditionLabel } from "@/lib/listing-condition";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -72,7 +73,7 @@ function ShippingForm({ item, profile }: { item: Listing; profile: Profile }) {
       <div className="flex flex-wrap gap-3"><Button type="submit" disabled={!enabled || !acknowledged || busy || uncertain} className="min-h-11">{busy ? "Reserving…" : "Continue to payment"}</Button><Link href="/orders" className={secondaryLink}>My orders</Link></div>
     </form>
     <aside className={`${panel} space-y-4`}><h2 className="font-heading text-xl font-bold">Order summary</h2>
-      <div className="flex items-center gap-3"><ProductThumb image={item.images[0]} title={item.title} /><div className="min-w-0"><p className="font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">Qty 1 · {item.condition === "new" ? "New" : "Pre-owned"}</p></div></div>
+      <div className="flex items-center gap-3"><ProductThumb image={item.images[0]} title={item.title} /><div className="min-w-0"><p className="font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">Qty 1 · {conditionLabel(item.condition)}</p></div></div>
       <div className="flex justify-between border-t pt-4"><span>Listing price</span><Price amount={item.price} currency={item.currency} /></div>
       <p className="text-sm text-muted-foreground">The backend checks availability and determines the final amount. A reservation is not a completed payment. On the next screen you can choose a sandbox payment method.</p>
       <CheckoutRecoveryConsent key={profile.id+item.id} profile={profile} listingId={item.id}/>

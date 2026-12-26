@@ -51,7 +51,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     setBusy(true);
     try {
       if (registering) {
-        await register(name.trim(), validEmail.data, password);
+        await register(name.trim(), validEmail.data, password, intent);
         setCreated(true);
       } else await signIn(validEmail.data, password, remember);
       const profile = await establishSession();
@@ -104,7 +104,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 {value === "buy" ? "Shop fashion" : "Start selling"}
               </label>)}
             </div>
-            {intent === "sell" && <p className="text-xs text-muted-foreground">After registration, complete a seller application for admin approval.</p>}
+            {intent === "sell" && <p className="text-xs text-muted-foreground">Your account starts as a pending seller. Complete verification before selling.</p>}
           </fieldset>
           <label className={fieldClass}>Full name<Input required maxLength={80} autoComplete="name" className="h-12" value={name} onChange={e => setName(e.target.value)} disabled={busy || created} /></label>
         </>}

@@ -12,6 +12,7 @@ export function SocialLinks() {
           {social.name === "Facebook" ? <span aria-hidden="true" className="text-xl">f</span>
             : social.name === "Instagram" ? <Camera className="size-4" aria-hidden="true" />
             : social.name === "YouTube" ? <Play className="size-4" aria-hidden="true" />
+            : social.name === "X" ? <span aria-hidden="true" className="text-lg">𝕏</span>
             : <span aria-hidden="true">in</span>}
         </a>
       ))}

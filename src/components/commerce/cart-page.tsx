@@ -1,4 +1,5 @@
 "use client";
+import { conditionLabel } from "@/lib/listing-condition";
 import Link from "next/link";
 import { useQueries } from "@tanstack/react-query";
 import { useAccount } from "@/hooks/use-account";
@@ -31,7 +32,7 @@ export function CartPage() {
             <div className="min-w-[140px] flex-1 space-y-1">
               {q?.isPending ? <p role="status">Checking item…</p> : q?.isError ? <><p>Could not check availability.</p><Button variant="outline" size="sm" onClick={() => q.refetch()}>Retry</Button></> : !item ? <p className="font-semibold">Listing unavailable</p> : <>
                 <Link href={"/listings/" + item.id} className="font-semibold hover:text-primary">{item.title}</Link>
-                <p className="text-xs text-muted-foreground">{item.condition === "new" ? "New" : "Pre-owned"} · Qty 1</p><p><Price amount={item.price} currency={item.currency} /></p>
+                <p className="text-xs text-muted-foreground">{conditionLabel(item.condition)} · Qty 1</p><p><Price amount={item.price} currency={item.currency} /></p>
               </>}
             </div><div className="flex flex-wrap items-center gap-2">
               {q?.isSuccess && item && <Link href={checkoutHref(item.id)} className={primaryLink}>Checkout</Link>}

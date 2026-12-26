@@ -1,5 +1,6 @@
 "use client";
 
+import { conditionLabel } from "@/lib/listing-condition";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -77,7 +78,7 @@ export function AiProductCard({ product, language, onNavigate, account, cart }: 
       </Link>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span className="rounded-full bg-accent px-2 py-0.5 font-semibold text-primary">{product.condition === "new" ? (bn ? "নতুন" : "New") : (bn ? "ব্যবহৃত" : "Pre-owned")}</span>
+          <span className="rounded-full bg-accent px-2 py-0.5 font-semibold text-primary">{conditionLabel(product.condition, bn ? "bn" : "en")}</span>
           {isDemo(product.title) && <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">Demo</span>}
         </div>
         <Link href={href} onClick={onNavigate} className="mt-1 block break-words text-sm font-semibold leading-snug hover:text-primary">{product.title}</Link>

@@ -60,6 +60,8 @@ function ReviewForm({ orderId, userId }: { orderId: string; userId: string }) {
       const review = await createReview(orderId, rating, comment);
       client.setQueryData(key, { eligible: false, review });
       void client.invalidateQueries({ queryKey: ["private", "reviews", userId, "list"] });
+      void client.invalidateQueries({ queryKey: ["public", "reviews"] });
+      void client.invalidateQueries({ queryKey: ["public", "community-reviews"] });
       void client.invalidateQueries({ queryKey: ["private", "buyer-analytics", userId] });
     } catch { setError("Review submission could not be confirmed. Check your saved review before retrying."); await q.refetch(); }
     finally { lock.current = false; setBusy(false); }
@@ -69,7 +71,7 @@ function ReviewForm({ orderId, userId }: { orderId: string; userId: string }) {
   if (q.data.review) return <div className="rounded-xl border p-3 text-sm"><p className="font-semibold">{q.data.review.isRemoved ? "Review moderated" : "Your review"}</p><p className="mt-1 text-primary" aria-label={q.data.review.rating + " out of five stars"}>{"★".repeat(q.data.review.rating)}{"☆".repeat(5 - q.data.review.rating)}</p><p className="mt-1 break-words">{q.data.review.comment}</p></div>;
   if (!q.data.eligible) return <p className="text-sm text-muted-foreground">This order is not eligible for a review.</p>;
   return <form className="space-y-3 border-t pt-4" onSubmit={submit}>
-    <h3 className="font-semibold">Leave a review</h3>
+    <h3 className="font-semibold">Leave a review</h3><p className="text-xs text-muted-foreground">Your review may appear publicly as a verified buyer. Do not include phone numbers, addresses or payment details.</p>
     <fieldset disabled={busy}><legend className="text-sm">Your rating</legend><div className="mt-1 flex flex-wrap gap-1">{[1,2,3,4,5].map(value => <button key={value} type="button" aria-label={value + " stars"} aria-pressed={rating === value} onClick={() => setRating(value)} className={`rounded-md px-2 text-2xl ${value <= rating ? "text-primary" : "text-muted-foreground"}`}>{value <= rating ? "★" : "☆"}</button>)}</div></fieldset>
     <label className={fieldClass}>Your experience<textarea required minLength={3} maxLength={1000} rows={4} value={comment} onChange={e => setComment(e.target.value)} disabled={busy} className="block w-full rounded-lg border bg-background p-3" /></label>
     <FormError message={error} /><Button type="submit" className="w-full" disabled={busy}>{busy ? "Submitting…" : "Submit review"}</Button>

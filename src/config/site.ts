@@ -1,3 +1,9 @@
+// X is optional until the owner supplies a verified profile; don't invent a handle.
+function configuredXProfile(value:string|undefined): {name:"X";href:string}[] {
+  if(!value)return [];
+  try{const url=new URL(value);if(url.protocol==="https:"&&url.hostname==="x.com"&&!url.username&&!url.password&&!url.port&&!url.search&&!url.hash&&/^\/[A-Za-z0-9_]{1,15}\/?$/.test(url.pathname))return [{name:"X",href:url.href}];}catch{/* no profile */}
+  return [];
+}
 /** Rebrand here: all public business information belongs in config, not UI. */
 export const siteConfig = {
   name: "Zoorca",
@@ -24,6 +30,7 @@ export const siteConfig = {
     { name: "Instagram", href: "https://www.instagram.com/zoorcafashion/" },
     { name: "YouTube", href: "https://www.youtube.com/@ZoorcaFashion" },
     { name: "LinkedIn", href: "https://www.linkedin.com/company/zoorca-fashion/" },
+    ...configuredXProfile(process.env.NEXT_PUBLIC_X_PROFILE_URL),
   ],
   apiOrigin: (process.env.NEXT_PUBLIC_API_URL || "https://zoorca-server.vercel.app").replace(/\/+$/, ""),
 } as const;

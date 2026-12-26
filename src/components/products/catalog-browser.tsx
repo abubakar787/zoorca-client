@@ -1,11 +1,13 @@
 "use client";
 
+import { LISTING_CONDITIONS, conditionLabel } from "@/lib/listing-condition";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { collections } from "@/config/navigation";
+import {getPublicCategories} from "@/services/public-marketplace";
+import {orderedCategories} from "@/lib/public-marketplace-model";
 import { container, secondaryLink } from "@/components/shared/styles";
 import { getListings } from "@/services/storefront";
 import { ProductCard, ProductSkeleton } from "./product-card";
@@ -16,6 +18,8 @@ const fieldClass = "mt-1 w-full min-h-10 rounded-lg border border-input bg-backg
 
 export function CatalogBrowser() {
   const search = useSearchParams();
+  const categoriesQuery=useQuery({queryKey:["public","categories",1],queryFn:({signal})=>getPublicCategories(1,signal)});
+  const categories=orderedCategories(categoriesQuery.data?.data??[]);
   const params = new URLSearchParams();
   for (const key of filterKeys) {
     const value = search.get(key);
@@ -46,10 +50,10 @@ export function CatalogBrowser() {
           <Input name="q" defaultValue={search.get("q") ?? ""} maxLength={100} className="mt-1" placeholder="Product or description" />
         </label>
         <label className="block text-sm font-medium">Category
-          <select name="category" defaultValue={selectedCategory} className={fieldClass}><option value="">All categories</option>{collections.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
+          <select name="category" defaultValue={selectedCategory} className={fieldClass}><option value="">All categories</option>{selectedCategory&&!categories.some(c=>c.slug===selectedCategory)&&<option value={selectedCategory}>{selectedCategory}</option>}{categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select>
         </label>
         <label className="block text-sm font-medium">Condition
-          <select name="condition" defaultValue={search.get("condition") ?? ""} className={fieldClass}><option value="">Any condition</option><option value="new">New</option><option value="used">Pre-owned</option></select>
+          <select name="condition" defaultValue={search.get("condition") ?? ""} className={fieldClass}><option value="">Any condition</option>{LISTING_CONDITIONS.map(value => <option key={value} value={value}>{conditionLabel(value)}</option>)}</select>
         </label>
         <label className="block text-sm font-medium">Min price (BDT)
           <Input name="minPrice" type="number" min="0" max="10000000" step="0.01" defaultValue={search.get("minPrice") ?? ""} className="mt-1" />

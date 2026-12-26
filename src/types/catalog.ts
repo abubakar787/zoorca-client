@@ -1,3 +1,4 @@
+import { LISTING_CONDITIONS } from "@/lib/listing-condition";
 import { z } from "zod";
 
 // Runtime validation mirrors the existing Express public response, not private fields.
@@ -5,7 +6,7 @@ export const listingSchema = z.object({
   id: z.string().regex(/^[a-fA-F0-9]{24}$/),
   title: z.string(), description: z.string(),
   category: z.string().nullable(), categorySlug: z.string().nullable(),
-  condition: z.enum(["new", "used"]), price: z.number().nonnegative(),
+  condition: z.enum(LISTING_CONDITIONS), price: z.number().nonnegative(),
   currency: z.string(), location: z.string(), images: z.array(z.string()),
   seller: z.object({ id: z.string(), name: z.string() }).nullable(),
   isFeatured: z.boolean(),
@@ -25,14 +26,14 @@ export const tickerResponseSchema = z.object({
 export const aiFiltersSchema = z.object({
   q: z.string().max(80).nullable(), category: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100).nullable(),
   minPrice: z.number().nonnegative().max(10000000).nullable(), maxPrice: z.number().nonnegative().max(10000000).nullable(),
-  condition: z.enum(["new", "used"]).nullable(), location: z.string().max(80).nullable(),
+  condition: z.enum(LISTING_CONDITIONS).nullable(), location: z.string().max(80).nullable(),
   size: z.string().min(1).max(40).nullable().optional(), color: z.string().min(1).max(40).nullable().optional(),
   sort: z.enum(["newest", "oldest", "price_asc", "price_desc", "popular"]),
 });
 export const aiProductSchema = z.object({
   id: z.string().regex(/^[a-fA-F0-9]{24}$/), title: z.string(), price: z.number().positive(),
   currency: z.literal("BDT"), location: z.string(), category: z.string().nullable(),
-  categorySlug: z.string().nullable(), condition: z.enum(["new", "used"]),
+  categorySlug: z.string().nullable(), condition: z.enum(LISTING_CONDITIONS),
   imageUrl: z.string().nullable(), sizes: z.array(z.string()).default([]), colors: z.array(z.string()).default([]),
 });
 export const aiResponseSchema = z.object({

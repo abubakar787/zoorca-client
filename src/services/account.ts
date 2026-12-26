@@ -29,7 +29,13 @@ async function request(path: string, options: RequestInit = {}, authCookie = fal
     if (options.signal?.aborted) throw error;
     throw new AccountError(0, "Cannot connect to the account service. Check the API connection and try again.");
   }
-  if (!response.ok) throw new AccountError(response.status, errorMessage(response.status));
+  if (!response.ok) {
+    const categoryConflict = response.status === 409 && options.method === "DELETE" &&
+      /^\/api\/v1\/admin\/categories\/[a-f0-9]{24}$/i.test(path);
+    throw new AccountError(response.status, categoryConflict
+      ? "This category has linked listings or has changed. Deactivate it instead, or refresh and retry."
+      : errorMessage(response.status));
+  }
   try { return await response.json(); }
   catch { throw new AccountError(502, "The account service returned an unexpected response."); }
 }
@@ -74,9 +80,9 @@ export async function getProfile(signal?: AbortSignal): Promise<Profile | null> 
 export async function signIn(email: string, password: string, rememberMe: boolean) {
   await auth("sign-in/email", { email, password, rememberMe });
 }
-export async function register(name: string, email: string, password: string) {
-  // Never send a role, approval status, arbitrary image URL or admin flag.
-  await auth("sign-up/email", { name, email, password });
+export async function register(name: string, email: string, password: string, registrationIntent: "buy" | "sell" = "buy") {
+  // Intent is allowed; only the server assigns role and pending status.
+  await auth("sign-up/email", { name, email, password, registrationIntent });
 }
 export async function signOut() { await auth("sign-out", {}); }
 

@@ -15,7 +15,7 @@ import {getRecoverySummary} from "@/services/recovery";
 import {getUnreadCount} from "@/services/buyer-dashboard";
 export const ADMIN_ROOT="/dashboard/admin";
 const nav=[
- ["","Overview",LayoutDashboard],["/users","Users",Users],["/sellers","Sellers",Store],["/applications","Seller applications",ClipboardCheck],["/listings","Listings",Package],["/categories","Categories",Layers],["/orders","Orders",ShoppingBag],["/transactions","Transactions",CreditCard],["/sales-recovery","Sales recovery",Bell],["/reviews","Reviews",Star],["/notifications","Notifications",Bell],["/profile","Profile settings",UserRound]
+ ["","Overview",LayoutDashboard],["/users","Users",Users],["/sellers","Sellers",Store],["/applications","Seller applications",ClipboardCheck],["/listings","Listings",Package],["/categories","Categories",Layers],["/orders","Orders",ShoppingBag],["/transactions","Transactions",CreditCard],["/product-updates","Announcements",Bell],["/sales-recovery","Sales recovery",Bell],["/reviews","Reviews",Star],["/notifications","Notifications",Bell],["/profile","Profile settings",UserRound]
 ] as const;
 const ProfileCtx=createContext<Profile|null>(null);
 export function useAdminProfile(){const p=useContext(ProfileCtx);if(!p)throw Error("Admin session required");return p;}

@@ -1,5 +1,6 @@
 "use client";
 
+import { conditionLabel } from "@/lib/listing-condition";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -168,7 +169,7 @@ export function Hero() {
                 transition={{ duration: reduceMotion ? 0 : 0.34, ease: "easeOut" }}
                 className="min-w-0 space-y-2.5 md:py-2">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-primary">
-                  {slide.kind === "product" && <span>{slide.condition === "new" ? "New condition" : "Pre-owned"}</span>}
+                  {slide.kind === "product" && <span>{conditionLabel(slide.condition)}</span>}
                   {slide.kind === "product" && slide.demo && <span className="rounded-full border border-primary/20 bg-card px-2 py-0.5">Demo listing</span>}
                 </div>
                 <h1 title={slide.title} className="zoorca-hero-title font-heading font-bold tracking-tight text-brand-plum">{slide.title}</h1>

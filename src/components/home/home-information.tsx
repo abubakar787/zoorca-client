@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {CommunityReviews} from "@/components/catalog/public-review-panel";
 import { UserRoundPlus, ShoppingBag, CreditCard, Star, ShieldCheck, BadgeCheck, Bot, ClipboardCheck } from "lucide-react";
 import { container, primaryLink } from "@/components/shared/styles";
 
@@ -39,9 +40,6 @@ export function HomeInformation() {
         <Link href="/register?intent=sell" className={primaryLink}>Start selling</Link>
       </div>
     </section>
-    <section className={`${container} py-10 md:py-14`}>
-      <h2 className="font-heading text-3xl font-bold text-brand-plum">Community feedback</h2>
-      <p className="mt-3 text-sm text-muted-foreground">Verified purchase reviews will appear when the public review feed is connected.</p>
-    </section>
+    <CommunityReviews/>
   </>;
 }

@@ -1,11 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { collections, collectionHref } from "@/config/navigation";
+import {useQuery} from "@tanstack/react-query";
+import {getPublicCategories} from "@/services/public-marketplace";
+import {categoryPath,orderedCategories} from "@/lib/public-marketplace-model";
+import {CategoryPicture} from "@/components/catalog/category-picture";
 
 /**
  * Desktop category disclosure with mouse hover, click, outside press, and
@@ -13,6 +15,8 @@ import { collections, collectionHref } from "@/config/navigation";
  * No duplicated category data or extra dependencies.
  */
 export function CategoryMegaMenu({ active }: { active: boolean }) {
+  const q=useQuery({queryKey:["public","categories",1],queryFn:({signal})=>getPublicCategories(1,signal)});
+  const categories=orderedCategories(q.data?.data??[]).slice(0,6);
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -71,12 +75,12 @@ export function CategoryMegaMenu({ active }: { active: boolean }) {
               <h2 className="font-heading text-2xl font-semibold text-brand-plum">Shop by category</h2>
             </div>
             <div className="grid grid-cols-3 gap-4 px-5 pb-5">
-              {collections.map(item => (
-                <Link key={item.slug} href={collectionHref(item.slug)} onClick={close}
+              {!categories.length&&<p className="col-span-3 text-sm text-muted-foreground">{q.isPending?"Loading categories…":q.isError?"Categories temporarily unavailable.":"No active categories."}</p>}
+              {categories.map(item => (
+                <Link key={item.slug} href={categoryPath(item.slug)} onClick={close}
                   className="group min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4">
                   <div className="relative aspect-[1.7] overflow-hidden rounded-lg bg-muted">
-                    <Image src={item.image} alt="" fill sizes="(max-width: 1280px) 120px, 200px"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none" />
+                    <CategoryPicture category={item} sizes="200px"/>
                   </div>
                   <span className="mt-2 block truncate text-sm font-semibold group-hover:text-primary">{item.name}</span>
                 </Link>
@@ -94,17 +98,19 @@ export function CategoryMegaMenu({ active }: { active: boolean }) {
 
 /** Mobile: native disclosure is usable by touch and keyboard without hover. */
 export function MobileCategoryMenu({ onNavigate }: { onNavigate: () => void }) {
+  const q=useQuery({queryKey:["public","categories",1],queryFn:({signal})=>getPublicCategories(1,signal)});
+  const categories=orderedCategories(q.data?.data??[]).slice(0,8);
   return (
     <details className="group rounded-lg border border-transparent open:border-border open:bg-card">
       <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2.5 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         Categories <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
       </summary>
       <div className="space-y-1 border-t p-2">
-        {collections.map(item => (
-          <Link key={item.slug} href={collectionHref(item.slug)} onClick={onNavigate}
+        {categories.map(item => (
+          <Link key={item.slug} href={categoryPath(item.slug)} onClick={onNavigate}
             className="flex items-center gap-3 rounded-lg p-2 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring">
             <div className="relative h-10 w-14 shrink-0 overflow-hidden rounded-md bg-muted">
-              <Image src={item.image} alt="" fill sizes="56px" className="object-cover" />
+              <CategoryPicture category={item} sizes="56px"/>
             </div>
             {item.name}
           </Link>
