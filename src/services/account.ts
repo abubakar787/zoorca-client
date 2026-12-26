@@ -18,7 +18,10 @@ const errorMessage = (status: number) => status === 401 ? "Please log in again."
 async function request(path: string, options: RequestInit = {}, authCookie = false): Promise<unknown> {
   let response: Response;
   try {
-    response = await fetch(siteConfig.apiOrigin + path, {
+    // Hosted auth uses the storefront route handler for first-party cookies.
+    // JWT-protected application APIs continue to use the configured Express origin.
+    const origin = authCookie && process.env.NEXT_PUBLIC_AUTH_SAME_ORIGIN === "true" ? "" : siteConfig.apiOrigin;
+    response = await fetch(origin + path, {
       ...options, credentials: authCookie ? "include" : "omit", cache: "no-store",
       redirect: "error", signal: options.signal && typeof AbortSignal.any === "function"
         ? AbortSignal.any([options.signal, AbortSignal.timeout(30_000)])
