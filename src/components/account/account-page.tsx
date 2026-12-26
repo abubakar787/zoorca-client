@@ -10,6 +10,7 @@ import { changePassword, updateProfile, uploadProfilePhoto } from "@/services/ac
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { container, primaryLink, secondaryLink } from "@/components/shared/styles";
+import { RecoveryPreferences } from "@/components/commerce/recovery-consent";
 import { AccountGuard } from "./account-guard";
 import { AccountAvatar } from "./account-avatar";
 import { fieldClass, FormError, PasswordField } from "./fields";
@@ -64,6 +65,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
       <FormError message={error} />
       <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</Button>
     </form>
+    {profile.role!=="admin"&&!profile.isBanned&&<RecoveryPreferences key={profile.id} profile={profile}/>}
   </section>;
 }
 export function PasswordEditor() {

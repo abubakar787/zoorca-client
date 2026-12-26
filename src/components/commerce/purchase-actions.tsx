@@ -11,6 +11,7 @@ import { useCart, addToCart } from "@/hooks/use-cart";
 import { checkoutHref } from "@/lib/cart-model";
 import { canShop, isDemo } from "@/lib/commerce-model";
 import { getWishlistState, setWishlist } from "@/services/commerce";
+import { trackActivity } from "@/services/recovery";
 import type { Listing } from "@/types/catalog";
 
 export function CartIndicator() {
@@ -57,7 +58,7 @@ export function PurchaseActions({ item }: { item: Listing }) {
   const blocked = !!account.data && (!canShop(account.data) || account.data.id === item.seller?.id);
   function add() {
     const result = addToCart(item.id);
-    if (result === "added") toast.success("Added to your shopping cart");
+    if (result === "added") { toast.success("Added to your shopping cart"); if (account.isSuccess && account.data && canShop(account.data)) trackActivity(item.id,"cart"); }
     else if (result === "exists") toast.info("Already in your shopping cart");
     else toast.error(result === "full" ? "Your cart is full (20 listings)." : "Invalid listing.");
   }
@@ -68,9 +69,9 @@ export function PurchaseActions({ item }: { item: Listing }) {
     </div>
     {blocked ? <p className="text-sm text-muted-foreground">This account cannot purchase this item.</p> : <div className="grid gap-2 sm:grid-cols-2">
       {inCart ? <Link href="/cart" className={secondaryLink}><ShoppingBag className="size-4" /> View cart</Link> : <Button type="button" variant="outline" onClick={add} disabled={!ready} className="min-h-11"><ShoppingBag className="size-4" /> Add to cart</Button>}
-      <Link href={checkoutHref(item.id)} className={primaryLink}>Order now</Link>
+      <Link href={checkoutHref(item.id)} className={primaryLink} onClick={()=>{if(account.isSuccess&&account.data&&canShop(account.data))trackActivity(item.id,"order_now");}}>Order now</Link>
     </div>}
     <div className="flex flex-wrap items-center gap-3"><WishlistButton key={item.id + (account.data?.id ?? "guest")} id={item.id} /><Link href="/wishlist" className="text-sm font-medium text-primary hover:underline">View wishlist</Link></div>
-    <p className="text-xs leading-relaxed text-muted-foreground">Checkout requires an account. Sizes and colors describe this listing; variant stock is not supported yet.</p>
+    <p className="text-xs leading-relaxed text-muted-foreground">Checkout requires an account. Sizes and colors describe this listing; variant stock is not supported yet. Signed-in cart and checkout activity is retained for up to seven days; follow-up requires your permission.</p>
   </section>;
 }

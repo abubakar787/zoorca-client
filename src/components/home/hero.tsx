@@ -6,6 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, ImageOff, Pause, Play, ShoppingBag } from "lucide-react";
+import { useAccount } from "@/hooks/use-account";
+import { canShop } from "@/lib/commerce-model";
+import { trackActivity } from "@/services/recovery";
 import { collections } from "@/config/navigation";
 import { getListings, formatPrice } from "@/services/storefront";
 import { container, primaryLink, secondaryLink } from "@/components/shared/styles";
@@ -58,6 +61,7 @@ function HeroPhoto({ slide, preview = false }: { slide: HeroSlide; preview?: boo
 
 /** The first five approved photo-bearing listings per category rotate sequentially. */
 export function Hero() {
+  const account = useAccount();
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
   const queries = useQueries({
@@ -181,7 +185,7 @@ export function Hero() {
                   <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">{slide.description}</p>
                 )}
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {slide.kind === "product" && <Link href={slide.orderHref} className={primaryLink}>
+                  {slide.kind === "product" && <Link href={slide.orderHref} className={primaryLink} onClick={()=>{if(account.isSuccess&&account.data&&canShop(account.data))trackActivity(slide.listingId,"order_now");}}>
                     <ShoppingBag className="size-4" aria-hidden="true" /> {slide.demo ? "Order Now (Demo)" : "Order Now"}
                   </Link>}
                   <Link href={slide.categoryHref} className={slide.kind === "product" ? secondaryLink : primaryLink}>

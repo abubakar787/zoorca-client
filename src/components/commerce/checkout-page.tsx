@@ -13,6 +13,7 @@ import type { Profile } from "@/lib/auth-model";
 import { createOrder, getAvailableListing } from "@/services/commerce";
 import { removeFromCart } from "@/hooks/use-cart";
 import type { Listing } from "@/types/catalog";
+import { CheckoutRecoveryConsent } from "./recovery-consent";
 import { panel, Price, ProductThumb, ProtectedCommerce } from "./commerce-ui";
 
 function ShippingForm({ item, profile }: { item: Listing; profile: Profile }) {
@@ -74,6 +75,7 @@ function ShippingForm({ item, profile }: { item: Listing; profile: Profile }) {
       <div className="flex items-center gap-3"><ProductThumb image={item.images[0]} title={item.title} /><div className="min-w-0"><p className="font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">Qty 1 · {item.condition === "new" ? "New" : "Pre-owned"}</p></div></div>
       <div className="flex justify-between border-t pt-4"><span>Listing price</span><Price amount={item.price} currency={item.currency} /></div>
       <p className="text-sm text-muted-foreground">The backend checks availability and determines the final amount. A reservation is not a completed payment. On the next screen you can choose a sandbox payment method.</p>
+      <CheckoutRecoveryConsent key={profile.id+item.id} profile={profile} listingId={item.id}/>
     </aside>
   </div>;
 }

@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useQueries } from "@tanstack/react-query";
+import { useAccount } from "@/hooks/use-account";
+import { canShop } from "@/lib/commerce-model";
+import { trackActivity } from "@/services/recovery";
 import { useCart, removeFromCart } from "@/hooks/use-cart";
 import { checkoutHref } from "@/lib/cart-model";
 import { getAvailableListing } from "@/services/commerce";
@@ -10,6 +13,7 @@ import { CommerceHeading, EmptyCommerce, panel, Price, ProductThumb } from "./co
 
 export function CartPage() {
   const { ready, items } = useCart();
+  const account = useAccount();
   const queries = useQueries({ queries: items.map(item => ({
     queryKey: ["public", "cart-listing", item.id], queryFn: ({ signal }: { signal: AbortSignal }) => getAvailableListing(item.id, signal), enabled: ready, staleTime: 0, retry: false,
   })) });
@@ -31,7 +35,7 @@ export function CartPage() {
               </>}
             </div><div className="flex flex-wrap items-center gap-2">
               {q?.isSuccess && item && <Link href={checkoutHref(item.id)} className={primaryLink}>Checkout</Link>}
-              <Button type="button" variant="ghost" aria-label={`Remove ${item?.title ?? "item"} from cart`} onClick={() => removeFromCart(entry.id)}>Remove</Button>
+              <Button type="button" variant="ghost" aria-label={`Remove ${item?.title ?? "item"} from cart`} onClick={() => {removeFromCart(entry.id);if(account.isSuccess&&account.data&&canShop(account.data))trackActivity(entry.id,"removed");}}>Remove</Button>
             </div>
           </article>;
         })}</div>
@@ -39,7 +43,7 @@ export function CartPage() {
           <div className="flex justify-between text-sm"><span>Saved listings</span><strong>{items.length}</strong></div>
           <div className="flex justify-between border-t pt-4"><span>{complete ? "Items subtotal" : "Verified BDT subtotal"}</span><Price amount={totalMinor / 100} /></div>
           {!complete && <p className="text-xs text-muted-foreground">Unavailable, unchecked or non-BDT items are excluded.</p>}
-          <p className="text-sm text-muted-foreground">This is an estimate, not a combined order. Each available listing has its own checkout and server-confirmed price. Your cart does not reserve stock.</p>
+          <p className="text-sm text-muted-foreground">This is an estimate, not a combined order. Each available listing has its own checkout and server-confirmed price. Your cart does not reserve stock. Signed-in cart and checkout activity is kept for up to seven days. Removing an item withdraws its follow-up permission.</p>
           <Link href="/wishlist" className={`${secondaryLink} w-full`}>View wishlist</Link>
         </aside>
       </div>}

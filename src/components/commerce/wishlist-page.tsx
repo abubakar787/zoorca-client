@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { getWishlist, setWishlist } from "@/services/commerce";
+import { trackActivity } from "@/services/recovery";
 import { addToCart } from "@/hooks/use-cart";
 import { Button } from "@/components/ui/button";
 import { checkoutHref } from "@/lib/cart-model";
@@ -37,7 +38,7 @@ export function WishlistContent({ userId }: { userId: string }) {
     return <article key={row.listingId} className="flex flex-wrap items-center gap-4 rounded-2xl border bg-card p-4">
       <ProductThumb image={item?.imageUrl} title={item?.title ?? "Unavailable listing"} />
       <div className="min-w-[130px] flex-1 space-y-2">{item ? <><Link className="font-semibold hover:text-primary" href={"/listings/" + item.id}>{item.title}</Link><p><Price amount={item.price} currency={item.currency} /></p></> : <p className="font-semibold">Listing unavailable</p>}
-        <div className="flex flex-wrap gap-2">{item && <><Button variant="outline" onClick={() => { const r = addToCart(item.id); r === "added" ? toast.success("Added to cart") : r === "exists" ? toast.info("Already in cart") : toast.error("Could not add item to cart"); }}>Add to cart</Button><Link href={checkoutHref(item.id)} className={primaryLink}>Order now</Link></>}
+        <div className="flex flex-wrap gap-2">{item && <><Button variant="outline" onClick={() => { const r = addToCart(item.id); r === "added" ? (trackActivity(item.id,"cart"),toast.success("Added to cart")) : r === "exists" ? toast.info("Already in cart") : toast.error("Could not add item to cart"); }}>Add to cart</Button><Link href={checkoutHref(item.id)} className={primaryLink} onClick={()=>trackActivity(item.id,"order_now")}>Order now</Link></>}
           <Button variant="ghost" disabled={busy !== null} onClick={() => remove(row.listingId)}>{busy === row.listingId ? "Removing…" : "Remove"}</Button></div>
       </div>
     </article>;
