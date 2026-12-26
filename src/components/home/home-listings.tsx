@@ -57,7 +57,7 @@ export function HomeListings({ featured = false }: { featured?: boolean }) {
     </div>
     {isError ? <div role="alert" className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">We could not load listings. <Button className="ml-2" variant="outline" onClick={() => refetch()}>Retry</Button></div>
       : isPending ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" aria-label="Loading products">{Array.from({ length: 5 }, (_, i) => <ProductSkeleton key={i} />)}</div>
-      : !data?.data.length ? <div className="rounded-xl border bg-card p-6 text-muted-foreground">{featured ? "No featured products are available yet." : "There are no public listings yet."}</div>
+      : !data?.data.length ? <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-6 text-muted-foreground"><p role="status">{featured ? "No featured products are available yet." : "No public listings yet. Approved seller products will appear here."}</p><Link href={featured ? "/listings" : "/become-seller"} className={secondaryLink}>{featured ? "Browse all products" : "Start selling"}</Link></div>
       : <div id={trackId} ref={track} onScroll={update} tabIndex={0} aria-label={featured ? "Featured products carousel" : "New products carousel"}
           onKeyDown={event=> {if(event.target!==event.currentTarget)return; if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();move(event.key==="ArrowRight"?1:-1);}}}
           className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-4 pt-2 scroll-px-1 focus-visible:outline-2 focus-visible:outline-ring sm:gap-4">
