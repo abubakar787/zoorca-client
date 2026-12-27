@@ -1,10 +1,12 @@
 import { conditionLabel } from "@/lib/listing-condition";
 import type { AiFilters } from "@/types/catalog";
+import { normalizeAiSearchFilters } from "@/lib/ai-search-keyword";
 
 // Construct a local route from a validated public filter snapshot.
 export function assistantBrowseHref(filters?: AiFilters) {
   const query = new URLSearchParams();
   if (filters) {
+    filters = normalizeAiSearchFilters(filters);
     for (const key of ["q", "category", "minPrice", "maxPrice", "condition", "location", "size", "color", "sort"] as const) {
       const value = filters[key];
       if (value !== null && value !== undefined && value !== "") query.set(key, String(value));
@@ -14,6 +16,7 @@ export function assistantBrowseHref(filters?: AiFilters) {
 }
 
 export function assistantFilterLabels(filters: AiFilters, language: "en" | "bn") {
+  filters = normalizeAiSearchFilters(filters);
   const bn = language === "bn";
   const labels: string[] = [];
   if (filters.category) labels.push(filters.category.replaceAll("-", " "));

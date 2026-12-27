@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
+import { normalizeAiSearchFilters } from "@/lib/ai-search-keyword";
 import { listingSchema, listingsResponseSchema, tickerResponseSchema, aiResponseSchema, type AiFilters } from "@/types/catalog";
 
 /** Public requests only. Authenticated requests will have their own service. */
@@ -30,10 +31,13 @@ export async function chatWithAssistant(message: string, language: "en" | "bn", 
     method: "POST", cache: "no-store", credentials: "omit", redirect: "error",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(40_000)]) : AbortSignal.timeout(40_000),
-    body: JSON.stringify({ message, language, context: [], previousFilters }),
+    body: JSON.stringify({ message, language, context: [], previousFilters: previousFilters ? normalizeAiSearchFilters(previousFilters) : undefined }),
   });
   if (!response.ok) throw new AssistantRequestError(response.status);
-  return aiResponseSchema.parse(await response.json());
+  const reply = aiResponseSchema.parse(await response.json());
+  // Also normalize an older server response during a rolling deployment.
+  if (reply.data.filters) reply.data.filters = normalizeAiSearchFilters(reply.data.filters);
+  return reply;
 }
 export const formatPrice = (price: number, currency = "BDT") =>
   new Intl.NumberFormat("en-BD", { style: "currency", currency, maximumFractionDigits: 2 }).format(price);
