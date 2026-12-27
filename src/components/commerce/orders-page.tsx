@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { container, secondaryLink } from "@/components/shared/styles";
 import { getOrders, getOrder } from "@/services/commerce";
 import { PaymentPanel } from "./payment-panel";
+import { PaymentCelebration } from "./payment-celebration";
+import { paymentResultState } from "@/lib/payment-result-state";
 import { OrderActions } from "./order-actions";
 import { isListingId } from "@/lib/cart-model";
 import type { Order } from "@/lib/commerce-model";
@@ -47,13 +49,23 @@ export function OrderContent({ id, userId, resultPage, basePath = "/orders" }: {
   const order = q.data;
   // The backend also checks actor ownership; do not render another buyer's data.
   if (order.buyerId !== userId) return <div className={panel}>This is not your purchase.</div>;
-  const verified = order.paymentStatus === "paid" && ["confirmed", "shipped", "delivered"].includes(order.status);
+  const result = paymentResultState(order);
+  const headings = {
+    "refund-pending": "Refund pending verification",
+    refunded: "Payment refunded",
+    cancelled: "Order cancelled",
+    failed: "Payment unsuccessful",
+    checking: "Checking payment result",
+  };
   return <div className="space-y-5">
-    {resultPage && <div className="rounded-2xl border border-primary/20 bg-accent/50 p-5" role="status">
-      <h2 className="font-heading text-2xl font-bold text-primary">{verified ? "Payment verified" : order.paymentStatus === "refunded" ? "Payment refunded" : order.status === "cancelled" ? "Order cancelled" : "Checking payment result"}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{verified ? "The backend has confirmed your payment. Follow the order timeline below." : "The gateway has returned you to Zoorca. Only the backend's verified status determines the outcome."}</p>
-    </div>}
-    <div className="flex flex-wrap gap-3"><Link href={basePath} className="text-sm font-semibold text-primary hover:underline">← All orders</Link>{resultPage && <Link href={basePath + "/" + order.id} className="text-sm font-semibold text-primary hover:underline">View order details</Link>}</div>
+    {resultPage && (result === "success"
+      ? <PaymentCelebration order={order} basePath={basePath} />
+      : <div className="rounded-2xl border border-primary/20 bg-accent/50 p-5" role="status">
+          <h2 className="font-heading text-2xl font-bold text-primary">{headings[result]}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Only the backend's verified status determines the outcome. Check the order timeline and payment status before starting another payment.</p>
+        </div>
+    )}
+    <div className="flex flex-wrap gap-3"><Link href={basePath} className="text-sm font-semibold text-primary hover:underline">← All orders</Link>{resultPage && result !== "success" && <Link href={basePath + "/" + order.id} className="text-sm font-semibold text-primary hover:underline">View order details</Link>}</div>
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(280px,380px)]">
       <div className="space-y-5"><section className={`${panel} space-y-5`}>
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-heading text-2xl font-bold">{order.orderNumber}</h2><p className="text-sm text-muted-foreground">{date(order.createdAt)}</p></div><Button variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>Refresh status</Button></div>
