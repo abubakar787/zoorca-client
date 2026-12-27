@@ -33,6 +33,13 @@ export async function createOrder(input: z.input<typeof checkoutSchema>) {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   })).data;
 }
+// Read-only response recovery: a successful null distinguishes a missing
+// reservation from network errors or a server without the new endpoint.
+export async function recoverCheckoutRequest(requestId:string, signal?:AbortSignal) {
+  const key=z.string().uuid().parse(requestId).toLowerCase();
+  const schema=z.object({id:idSchema,status:orderSchema.shape.status}).nullable();
+  return (await privateRequest("/orders/requests/"+encodeURIComponent(key),response(schema),{signal})).data;
+}
 export function getOrders(pageNumber: number, signal?: AbortSignal) {
   return privateRequest("/orders/me?page=" + pageNumber + "&limit=12", page(orderSchema), { signal });
 }
