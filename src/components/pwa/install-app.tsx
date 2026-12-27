@@ -14,7 +14,10 @@ export function InstallApp(){
   setInstalled(standalone.matches);
   window.addEventListener("beforeinstallprompt",onPrompt);
   window.addEventListener("appinstalled",onInstalled);
-  void navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{/* Website still works normally without install support. */});
+  // Fetch the current worker script rather than retaining a stale offline policy.
+  void navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"})
+   .then(registration=>registration.update())
+   .catch(()=>{/* Website still works normally without install support. */});
   return()=>{window.removeEventListener("beforeinstallprompt",onPrompt);window.removeEventListener("appinstalled",onInstalled);};
  },[]);
  async function install(){
